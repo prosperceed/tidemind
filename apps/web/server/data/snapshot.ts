@@ -1,0 +1,54 @@
+import { pairId, type AssetId, type VenueStatus } from "@tidemind/schemas";
+import type { MarketContext, PoolState, VenueAdapter } from "./types";
+
+export type MarketSnapshot = {
+  now: Date;
+  context: MarketContext;
+  pools: PoolState[];
+  adapters: Map<string, VenueAdapter>;
+  statuses: Map<string, VenueStatus>;
+  usd: Map<AssetId, number>;
+};
+
+/**
+ * Loads every adapter's pools and statuses once per request. Offline venues
+ * are kept in `statuses` but their pools are left out of routing.
+ */
+export async function loadSnapshot(context: MarketContext, now: Date, signal?: AbortSignal): Promise<MarketSnapshot> {
+  const ctx = { now, signal };
+  const results = await Promise.all(
+    context.adapters.map(async (adapter) => {
+      const status = await adapter.status(ctx);
+      const pools = status === "offline" ? [] : await adapter.listPools(ctx);
+      return { adapter, status, pools };
+    }),
+  );
+
+  const usd = await context.prices.getUsdPrices(
+    context.assets.map((asset) => asset.id),
+    ctx,
+  );
+
+  return {
+    now,
+    context,
+    pools: results.flatMap((result) => result.pools),
+    adapters: new Map(results.map((result) => [result.adapter.venue.id, result.adapter])),
+    statuses: new Map(results.map((result) => [result.adapter.venue.id, result.status])),
+    usd,
+  };
+}
+
+export function usdPrice(snapshot: MarketSnapshot, assetId: AssetId): number {
+  const price = snapshot.usd.get(assetId);
+  if (price === undefined) throw new Error(`No USD reference price for ${assetId}`);
+  return price;
+}
+
+export function poolPairId(pool: PoolState): string {
+  return pairId(pool.base, pool.quote);
+}
+
+export function assetCode(snapshot: MarketSnapshot, assetId: AssetId): string {
+  return snapshot.context.assets.find((asset) => asset.id === assetId)?.code ?? assetId.toUpperCase();
+}

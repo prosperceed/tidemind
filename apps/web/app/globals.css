@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #08090b;
+  --color-ink-900: #0c0d10;
+  --color-ink-850: #101216;
+  --color-ink-800: #15171c;
+  --color-ink-700: #1c1f25;
+  --color-ink-600: #272b33;
+
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-strong: rgb(255 255 255 / 0.13);
+
+  --color-fg: #eceef2;
+  --color-fg-muted: #a2a8b4;
+  --color-fg-faint: #6b717d;
+
+  --color-accent: #2f6fe4;
+  --color-accent-hover: #3d7cf0;
+  --color-accent-strong: #7ea6f2;
+  --color-accent-soft: rgb(47 111 228 / 0.13);
+  --color-accent-line: rgb(47 111 228 / 0.4);
+
+  --color-positive: #2fb582;
+  --color-positive-soft: rgb(47 181 130 / 0.12);
+  --color-warning: #e0a63c;
+  --color-warning-soft: rgb(224 166 60 / 0.12);
+  --color-negative: #e5636f;
+  --color-negative-soft: rgb(229 99 111 / 0.12);
+
+  --color-series-1: #9dbcf5;
+  --color-series-2: #5b8de8;
+  --color-series-3: #2f6fe4;
+  --color-series-4: #2a9d8f;
+  --color-series-5: #8b93a3;
+  --color-series-6: #535a68;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background: var(--color-ink-950);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink-950);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(47 111 228 / 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-strong);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "tnum", "zero";
+  letter-spacing: -0.01em;
+}
+
+@utility hairline {
+  border: 1px solid var(--color-line);
+}
+
+@utility surface {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.022), rgb(255 255 255 / 0.008));
+  border: 1px solid var(--color-line);
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.035) 0%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.035) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: var(--radius-sm);
+}
+
+@utility hero-surface {
+  background:
+    linear-gradient(180deg, rgb(47 111 228 / 0.16) 0%, rgb(47 111 228 / 0.05) 38%, transparent 70%),
+    var(--color-ink-900);
+}
+
+@utility grid-fade {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
