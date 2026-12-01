@@ -6,7 +6,12 @@ export interface AiCache {
   readonly kind: "memory" | "postgres";
   get<T>(key: string): Promise<T | null>;
   set<T>(key: string, value: T, ttlSeconds: number): Promise<void>;
+  /** Removes every entry and returns how many there were. */
+  clear(): Promise<number>;
+  stats(): Promise<CacheStats>;
 }
+
+export type CacheStats = { entries: number; hits: number; misses: number };
 
 type Entry = { value: unknown; expiresAt: number };
 
@@ -15,6 +20,8 @@ export class MemoryAiCache implements AiCache {
   private readonly entries = new Map<string, Entry>();
   private readonly maxEntries: number;
   private readonly now: () => number;
+  private hits = 0;
+  private misses = 0;
 
   constructor(options: { maxEntries?: number; now?: () => number } = {}) {
     this.maxEntries = options.maxEntries ?? 500;
@@ -23,11 +30,12 @@ export class MemoryAiCache implements AiCache {
 
   async get<T>(key: string): Promise<T | null> {
     const entry = this.entries.get(key);
-    if (!entry) return null;
-    if (entry.expiresAt <= this.now()) {
-      this.entries.delete(key);
+    if (!entry || entry.expiresAt <= this.now()) {
+      if (entry) this.entries.delete(key);
+      this.misses += 1;
       return null;
     }
+    this.hits += 1;
     this.entries.delete(key);
     this.entries.set(key, entry);
     return entry.value as T;
@@ -41,6 +49,16 @@ export class MemoryAiCache implements AiCache {
       if (oldest === undefined) break;
       this.entries.delete(oldest);
     }
+  }
+
+  async clear(): Promise<number> {
+    const count = this.entries.size;
+    this.entries.clear();
+    return count;
+  }
+
+  async stats(): Promise<CacheStats> {
+    return { entries: this.entries.size, hits: this.hits, misses: this.misses };
   }
 
   get size(): number {

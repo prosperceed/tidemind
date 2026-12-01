@@ -38,4 +38,14 @@ describe("MemoryAiCache", () => {
     expect(await cache.get("a")).toBe(1);
     expect(cache.size).toBe(2);
   });
+
+  it("counts hits and misses and clears", async () => {
+    const cache = new MemoryAiCache();
+    await cache.set("a", 1, 60);
+    await cache.get("a");
+    await cache.get("missing");
+    expect(await cache.stats()).toEqual({ entries: 1, hits: 1, misses: 1 });
+    expect(await cache.clear()).toBe(1);
+    expect((await cache.stats()).entries).toBe(0);
+  });
 });

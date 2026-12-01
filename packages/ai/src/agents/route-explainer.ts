@@ -44,7 +44,11 @@ function fallbackReason(kind: LlmErrorKind | null): AiFallbackReason {
 export function createRouteExplainer(deps: RouteExplainerDeps) {
   const now = deps.now ?? (() => new Date());
 
-  async function explain(request: ExplainRouteRequest, signal?: AbortSignal): Promise<ExplainRouteResponse> {
+  async function explain(
+    request: ExplainRouteRequest,
+    signal?: AbortSignal,
+    options: { modelCallsEnabled?: boolean } = {},
+  ): Promise<ExplainRouteResponse> {
     const input = toExplainerInput(request.quote, request.selectedRouteId);
     const inputsUsed = describeInputs(input);
 
@@ -61,6 +65,7 @@ export function createRouteExplainer(deps: RouteExplainerDeps) {
       },
     });
 
+    if (options.modelCallsEnabled === false) return fallback("disabled");
     if (!deps.provider) return fallback("no-provider");
 
     const key = await cacheKey(prompt.id, prompt.version, input);

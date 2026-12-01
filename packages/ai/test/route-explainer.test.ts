@@ -77,6 +77,13 @@ describe("route explainer agent", () => {
     expect(provider.calls).toBe(1);
   });
 
+  it("never calls the provider when an admin has paused model calls", async () => {
+    const { agent, provider } = explainer();
+    const result = await agent.explain(request, undefined, { modelCallsEnabled: false });
+    expect(result.provenance).toMatchObject({ origin: "fallback", fallbackReason: "disabled" });
+    expect(provider.calls).toBe(0);
+  });
+
   it("serves the template when no provider is configured", async () => {
     const agent = createRouteExplainer({ provider: null, cache: new MemoryAiCache() });
     const result = await agent.explain(request);

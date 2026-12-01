@@ -10,7 +10,7 @@ export type { MockProviderConfig, MockResponder } from "./providers/mock";
 export { toStrictJsonSchema } from "./providers/shared";
 export { ProviderChain, ProviderChainError, backoffDelay } from "./chain";
 export { MemoryAiCache, cacheKey, canonicalJson } from "./cache";
-export type { AiCache } from "./cache";
+export type { AiCache, CacheStats } from "./cache";
 export { AiConfigSchema, parseAiConfig } from "./config";
 export type { AiConfig } from "./config";
 export {
