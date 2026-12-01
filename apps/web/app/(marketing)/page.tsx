@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { REPO_URL } from "@/components/layout/app-shell";
+import { GradientMesh } from "@/components/layout/gradient-mesh";
 import { Logo } from "@/components/layout/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { OrderFlow, type FlowBin } from "@/features/landing/order-flow";
@@ -85,7 +86,7 @@ export default function LandingPage() {
       <main id="main" tabIndex={-1} className="outline-none">
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-6">
           <div className="hero-surface relative overflow-hidden rounded-xl border border-line-strong">
-            <div aria-hidden className="grid-fade absolute inset-0 opacity-60" />
+            <GradientMesh className="h-[640px]" />
             <div className="relative px-6 pt-16 pb-12 text-center sm:px-12 sm:pt-20">
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs text-fg-muted backdrop-blur">
                 <span aria-hidden className="size-1.5 rounded-full bg-positive" />
@@ -190,16 +191,19 @@ export default function LandingPage() {
 
         <section className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6">
           <div className="hero-surface relative overflow-hidden rounded-xl border border-line-strong px-6 py-14 text-center sm:px-12">
-            <p className="text-xs font-medium tracking-wider text-accent-strong uppercase">{t("landing.statusEyebrow")}</p>
-            <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-white">{t("landing.statusTitle")}</h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-fg-muted">{t("landing.statusBody")}</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className={buttonClasses("primary", "md", "h-10 px-5")}>
-                {t("landing.statusCta")}
-              </a>
-              <Link href="/dashboard" className={buttonClasses("secondary", "md", "h-10 px-5")}>
-                {t("common.openApp")}
-              </Link>
+            <GradientMesh variant="soft" />
+            <div className="relative">
+              <p className="text-xs font-medium tracking-wider text-accent-strong uppercase">{t("landing.statusEyebrow")}</p>
+              <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-white">{t("landing.statusTitle")}</h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-fg-muted">{t("landing.statusBody")}</p>
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className={buttonClasses("primary", "md", "h-10 px-5")}>
+                  {t("landing.statusCta")}
+                </a>
+                <Link href="/dashboard" className={buttonClasses("secondary", "md", "h-10 px-5")}>
+                  {t("common.openApp")}
+                </Link>
+              </div>
             </div>
           </div>
         </section>
