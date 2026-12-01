@@ -1,0 +1,29 @@
+name: Venue adapter
+description: Add or change a liquidity venue adapter.
+labels: ["venue-adapter"]
+body:
+  - type: input
+    id: venue
+    attributes:
+      label: Venue
+      placeholder: "Soroswap, Aquarius, Phoenix, Comet, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources
+      description: Links to the venue's own docs for its API, contracts and fee model. Unconfirmed facts go behind config.
+    validations:
+      required: true
+  - type: dropdown
+    id: models
+    attributes:
+      label: Pool models
+      multiple: true
+      options: ["orderbook", "constant-product", "stable", "weighted", "concentrated"]
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: How the adapter maps the venue's data into PoolState, and how it will be tested.

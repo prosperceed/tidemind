@@ -1,0 +1,31 @@
+name: Feature or task
+description: Propose new work. Maintainers turn accepted proposals into scoped issues.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: The problem this solves and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Concrete, checkable outcomes.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files or modules to touch
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test expectations
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Suggested complexity
+      options: ["Trivial", "Medium", "High"]
