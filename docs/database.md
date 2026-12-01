@@ -1,0 +1,50 @@
+# Database
+
+Postgres on Neon, accessed through Drizzle ORM. The schema is in `db/src/schema.ts`; migrations are plain SQL committed in `db/migrations`. The app does not read the database in Phase 1; Phase 2 wires it in.
+
+## Commands
+
+```bash
+pnpm db:migrate
+```
+
+Applies every pending migration to `DATABASE_URL`, in order. Safe to re-run.
+
+```bash
+pnpm db:seed
+```
+
+Upserts the fixture venues, assets and pools for testnet. Idempotent.
+
+```bash
+pnpm db:generate
+```
+
+Generates a new numbered migration from schema changes. Commit it with the schema change and add a matching rollback file.
+
+## Rollback
+
+Every migration has a reverse script in `db/migrations/down/`. They are destructive and run by hand:
+
+```bash
+psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
+```
+
+## Tables
+
+| Table | Holds |
+| --- | --- |
+| `venues` | Venue metadata and adapter id |
+| `assets` | Assets per network; issuer and contract id format-checked |
+| `pools` | Pools per venue and pair, with on-chain id when real |
+| `depth_snapshots` | Time series of pool state, depth, spread and TVL; feeds the simulator |
+| `quote_snapshots` | Router results for audit and replay |
+| `saved_routes` | User-saved route queries |
+| `simulations`, `simulation_results` | Backtest and quoting runs |
+| `alerts` | Detector findings with text provenance (model or template, provider, prompt version) |
+| `agent_configs` | Quoting agent settings; a check constraint allows only `simulation` mode |
+| `wallet_profiles` | Public keys only, format-checked. No secrets anywhere |
+| `ai_cache` | Agent output cache with TTL |
+| `ai_requests` | One row per agent call: provider, model, latency, tokens, input hash. Never raw inputs |
+
+Never add a column for private keys, seeds, mnemonics or provider keys. `db/test/schema.test.ts` fails if one appears.

@@ -1,0 +1,68 @@
+# Contributing to Tidemind
+
+Thanks for helping. This page tells you how to get set up, how work is assigned, and what a mergeable pull request looks like.
+
+## Ground rules
+
+- **Wait for assignment.** Comment on an issue to ask for it, then wait until a maintainer assigns you. One open issue per person at a time unless a maintainer says otherwise.
+- **Our review promise.** Maintainers respond to every PR and issue comment within 48 hours, usually sooner. If you have heard nothing after 48 hours, ping the maintainer in the PR.
+- **Keep scope tight.** A PR solves the issue it links and nothing else. Spot something unrelated? Open an issue.
+- **No fund movement.** Early issues never sign transactions, handle keys or move funds. If a change looks like it needs to, stop and ask in the issue.
+- **Be honest about data.** Mock data must be labelled as mock in the UI and docs. Never present fixtures as market data.
+- **Submit work you understand and have tested.** Low-effort or untested generated code is closed without review.
+
+## Setup
+
+```bash
+pnpm bootstrap
+```
+
+```bash
+pnpm dev
+```
+
+Node 22.12+ and pnpm 12. Nothing else is required. See the README for optional Groq, Ollama, wallet and database setup.
+
+## Branches and commits
+
+- Branch from `main`: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `test/<short-name>`, `chore/<short-name>`.
+- Conventional commits, short and specific: `feat(router): add comet weighted pool adapter`, `fix(web): keep stale data visible on refresh errors`, `test(ai): add eval case for stale routes`.
+- No co-author or tool attribution trailers, no emoji.
+
+## Pull requests
+
+1. Link the issue in the description with `Closes #<number>`.
+2. Fill in the PR template: what changed, why, how you tested, screenshots for UI changes.
+3. Run `pnpm check` locally. CI runs the same lint, typecheck, tests with coverage and build.
+4. Add tests with your change: unit tests for logic and schemas, component tests for UI, API tests for route handlers, eval cases for prompt changes.
+5. Keep PRs under about 400 changed lines when you can. Split bigger work and say so in the issue.
+
+A maintainer reviews within 48 hours. Expect concrete comments; we approve once they are resolved and CI is green.
+
+## Code standards
+
+- TypeScript strict, no `any`, no unchecked casts. Validate every boundary with Zod: env, API input and output, AI output, DB rows.
+- Server components by default. Client components stay small and fetch only through `@tidemind/sdk` against `/api/*`. Never import fixtures into UI code.
+- Feature folders (`apps/web/features/<feature>`) over layer dumping. Small files, clear names.
+- Comments only where intent is not obvious. No commented-out code.
+- Every user-visible string goes in `apps/web/locales/en.json`.
+- Accessibility is a requirement: semantic HTML, labelled controls, visible focus, keyboard support.
+- All model calls go through `packages/ai`. Never call a model from a client component, and never send wallet addresses or user identifiers to a provider.
+
+## Where things live
+
+| You want to | Look at |
+| --- | --- |
+| Add a venue | `apps/web/server/data/adapters`, [docs/extending.md](docs/extending.md) |
+| Change the API | `packages/schemas/src/endpoints.ts`, then the route handler, then [docs/api.md](docs/api.md) |
+| Change a prompt | Add a new version file in `packages/ai/prompts`, run `pnpm eval:ai` |
+| Add a screen state or component | `apps/web/components`, `apps/web/features` |
+| Add a language | [docs/i18n.md](docs/i18n.md) |
+
+## Drips Wave
+
+Tidemind takes part in Drips Wave on Stellar. Issues carry a complexity of Trivial, Medium or High, set by the maintainers. Points are awarded only for merged work on issues you were assigned, and issues must be resolved before the Wave ends. Read the current rules at https://docs.drips.network/wave before you apply.
+
+## Conduct and security
+
+Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), never in a public issue.

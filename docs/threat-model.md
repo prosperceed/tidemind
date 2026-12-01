@@ -1,0 +1,31 @@
+# Threat model
+
+What could go wrong, what we do about it today, and what is still open. Scope is the current code: web app, API, AI layer, database schema and the contracts as they land.
+
+## Assets worth protecting
+
+- User funds and keys (Tidemind holds neither today, and that is deliberate)
+- Provider API keys (`GROQ_API_KEY`, future data provider keys)
+- Integrity of quotes and explanations users rely on
+- The free-tier budget of hosted model providers
+- Privacy of which wallets use Tidemind
+
+## Threats and mitigations
+
+| Threat | Mitigation today | Open |
+| --- | --- | --- |
+| Provider key leaks to the browser or logs | Keys read only in server env through Zod; only route handlers import `packages/ai`; errors are logged without request bodies; `.env*` is gitignored except `.env.example` with empty values | Secret scanning in CI |
+| Wallet address sent to a model provider | Prompts are built from an explicit allow-list of public route fields; the wallet store never sends the key to the API | Add a test that fails if any prompt contains a `G...` or `C...` id (evals check outputs today) |
+| Prompt injection through market data (for example a malicious asset name) | Route data is wrapped in delimiters and the system prompt says to treat it as data; output is schema-validated and closed (`strictObject`), so a model cannot add fields such as an action | Asset names from live sources should be length-limited and stripped of control text before prompting |
+| Model output drives an action | Agents only return text or proposals. No code path turns model output into a transaction, an order or a limit change | Phase 5 quote-advisor must keep proposals inside limits enforced in code |
+| Misleading data shown as real | Every response carries `meta.source`; the UI shows a Mock data badge for fixtures; insights label template text | |
+| Abuse of AI routes drains the provider budget | Per-client token bucket on `/api/ai/*`, caching by input and prompt version, fallback to templates on 429 | Shared rate limit store for multi-instance deploys (in-memory today) |
+| Malformed or hostile API input | Every query and body is Zod-validated; amounts are bounded decimal strings; router path search is capped | Request body size limit at the edge |
+| Stale or manipulated venue prices produce bad routes | Stale-data and thin-pool warnings on routes; venue-divergence detector flags outliers | Cross-checking live venues against an independent price source (Phase 3) |
+| Phishing through a lookalike wallet prompt | Read-only connect through the official Freighter (Varial) SDK; no signing requests exist | |
+| Database stores something sensitive | Schema has no secret columns; `wallet_profiles` only accepts `G...` keys; a test fails on secret-like columns | Row-level access rules once user data exists |
+| Contract bugs (Phase 4) | Contracts start without custody of funds; admin and owner actions require auth; unit tests cover auth failures | External review before mainnet deployment |
+
+## Non-goals for now
+
+Tidemind does not custody funds, submit transactions or run market-making on mainnet. Any change that would add these needs its own threat review and maintainer sign-off.

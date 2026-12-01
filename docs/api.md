@@ -1,0 +1,69 @@
+# API
+
+All endpoints live under `/api`. Schemas are in `packages/schemas`; `endpoints.ts` is the source of truth and this page summarizes it. Use `@tidemind/sdk` rather than calling endpoints by hand: it validates every response.
+
+Every endpoint accepts `?network=testnet|mainnet` (default `testnet`).
+
+## Envelope
+
+```json
+{ "ok": true, "data": { }, "meta": { "requestId": "...", "generatedAt": "2026-12-01T12:00:00.000Z", "source": "fixture", "network": "testnet" } }
+```
+
+```json
+{ "ok": false, "error": { "code": "VALIDATION_FAILED", "message": "Invalid request body", "requestId": "...", "details": [{ "path": "to", "message": "From and to assets must differ" }] } }
+```
+
+`meta.source` is `fixture` for synthetic data. The UI shows a "Mock data" badge whenever it is not `live`.
+
+## Error codes
+
+Codes are stable. Clients branch on them, so they are never renamed; new codes are appended.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `BAD_REQUEST` | 400 | Body is not valid JSON |
+| `VALIDATION_FAILED` | 422 | Query or body failed its schema; `details` lists each problem |
+| `NOT_FOUND` | 404 | Unknown asset, pair or venue |
+| `METHOD_NOT_ALLOWED` | 405 | Wrong HTTP method |
+| `RATE_LIMITED` | 429 | Too many requests; `retryAfterSeconds` and a `Retry-After` header say when to retry |
+| `UPSTREAM_UNAVAILABLE` | 502 | A data source failed (live adapters, Phase 3) |
+| `AI_UNAVAILABLE` | 503 | Reserved; AI failures normally return a template fallback instead |
+| `INTERNAL_ERROR` | 500 | Bug on our side, including output that failed the response schema |
+
+The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
+
+## Endpoints
+
+| Method | Path | Input | Returns |
+| --- | --- | --- | --- |
+| GET | `/api/health` | | Status, data source, AI provider order, cache kind |
+| GET | `/api/network` | `network` | Passphrase, Horizon and RPC URLs (null when not configured) |
+| GET | `/api/assets` | | Asset list |
+| GET | `/api/venues` | | Venues with status, adapter mode, pool count, TVL, volume |
+| GET | `/api/pools` | `venue?`, `kind?`, `q?`, `sort` (`tvlUsd`, `depthUsd2pct`, `spreadBps`, `volume24hUsd`, `feeBps`), `order` | Pools with depth, spread, fee |
+| GET | `/api/market/overview` | | Totals, health distribution, pair health, top gaps, recent alerts |
+| GET | `/api/market/depth` | `pair` (`base~quote`) | Cumulative depth curve and depth by venue |
+| POST | `/api/routes/quote` | `{ from, to, amount, maxHops?, slippageBps?, venues? }` | Ranked routes with legs, hops, fees, impact, warnings |
+| POST | `/api/ai/explain-route` | `{ quote, selectedRouteId }` | Explanation, provenance, inputs used. Rate limited per client |
+| GET | `/api/insights` | `severity?`, `kind?` | Detector findings with text and signals |
+| POST | `/api/simulations` | Backtest config | Summary, series, venue share |
+| GET | `/api/quoting` | | Strategies, pairs, default strategy and limits |
+| POST | `/api/quoting/simulate` | `{ strategy, limits }` | Simulated position, quote ladder, limit usage, PnL series |
+
+Amounts are decimal strings with up to 7 fractional digits, matching Stellar precision. Analytics values (USD, bps) are numbers.
+
+## Example
+
+```bash
+curl -s localhost:3000/api/routes/quote \
+  -H 'content-type: application/json' \
+  -d '{"from":"usdc","to":"ngnc","amount":"2500"}'
+```
+
+## Changing the contract
+
+1. Edit the schema in `packages/schemas` and, for a new endpoint, add it to `endpoints.ts`.
+2. Update or add the route handler and its test in `apps/web/test/api`.
+3. Update this page.
+4. Breaking changes need a note in the PR description.
