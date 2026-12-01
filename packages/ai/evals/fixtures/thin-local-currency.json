@@ -1,0 +1,321 @@
+{
+  "request": {
+    "from": "usdc",
+    "to": "ngnc",
+    "amount": "2500",
+    "mode": "strict-send",
+    "maxHops": 3,
+    "slippageBps": 50
+  },
+  "midPrice": 1538.4615384615386,
+  "routes": [
+    {
+      "id": "route-wkn3c7",
+      "rank": 1,
+      "legs": [
+        {
+          "share": 0.6,
+          "amountIn": "1500",
+          "amountOut": "2281000.3296576",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-usdc-ngnc",
+              "assetIn": "usdc",
+              "assetOut": "ngnc",
+              "amountIn": "1500",
+              "amountOut": "2281000.3296576",
+              "feeBps": 0,
+              "priceImpactBps": 56
+            }
+          ]
+        },
+        {
+          "share": 0.4,
+          "amountIn": "1000",
+          "amountOut": "1519459.543848",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-usdc",
+              "assetIn": "usdc",
+              "assetOut": "xlm",
+              "amountIn": "1000",
+              "amountOut": "3999.20016",
+              "feeBps": 0,
+              "priceImpactBps": 0
+            },
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-ngnc",
+              "assetIn": "xlm",
+              "assetOut": "ngnc",
+              "amountIn": "3999.20016",
+              "amountOut": "1519459.543848",
+              "feeBps": 0,
+              "priceImpactBps": 51.9
+            }
+          ]
+        }
+      ],
+      "amountIn": "2500",
+      "amountOut": "3800459.8735056",
+      "minAmountOut": "3781457.5741381",
+      "effectivePrice": 1520.1839494022574,
+      "priceImpactBps": 54.36,
+      "feeBps": 0,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "sdex"
+      ],
+      "hopCount": 2,
+      "isSplit": true,
+      "shortfallBps": 0,
+      "warnings": [
+        "thin-pool"
+      ]
+    },
+    {
+      "id": "route-vab6el",
+      "rank": 2,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "2500",
+          "amountOut": "3785782.7503412",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-usdc-ngnc",
+              "assetIn": "usdc",
+              "assetOut": "ngnc",
+              "amountIn": "2500",
+              "amountOut": "3785782.7503412",
+              "feeBps": 0,
+              "priceImpactBps": 97.55
+            }
+          ]
+        }
+      ],
+      "amountIn": "2500",
+      "amountOut": "3785782.7503412",
+      "minAmountOut": "3766853.8365895",
+      "effectivePrice": 1514.313100136485,
+      "priceImpactBps": 97.55,
+      "feeBps": 0,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "sdex"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 38.62,
+      "warnings": []
+    },
+    {
+      "id": "route-oss9a1",
+      "rank": 3,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "2500",
+          "amountOut": "3765309.6204084",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-usdc",
+              "assetIn": "usdc",
+              "assetOut": "xlm",
+              "amountIn": "2500",
+              "amountOut": "9998.0003999",
+              "feeBps": 0,
+              "priceImpactBps": 0
+            },
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-ngnc",
+              "assetIn": "xlm",
+              "assetOut": "ngnc",
+              "amountIn": "9998.0003999",
+              "amountOut": "3765309.6204084",
+              "feeBps": 0,
+              "priceImpactBps": 139.21
+            }
+          ]
+        }
+      ],
+      "amountIn": "2500",
+      "amountOut": "3765309.6204084",
+      "minAmountOut": "3746483.0723064",
+      "effectivePrice": 1506.1238481633757,
+      "priceImpactBps": 139.21,
+      "feeBps": 0,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "sdex"
+      ],
+      "hopCount": 2,
+      "isSplit": false,
+      "shortfallBps": 92.49,
+      "warnings": [
+        "high-price-impact",
+        "thin-pool"
+      ]
+    },
+    {
+      "id": "route-2h5ag8",
+      "rank": 4,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "2500",
+          "amountOut": "3754974.53508",
+          "hops": [
+            {
+              "venueId": "aquarius",
+              "poolId": "fixture-aquarius-xlm-usdc",
+              "assetIn": "usdc",
+              "assetOut": "xlm",
+              "amountIn": "2500",
+              "amountOut": "9970.1570232",
+              "feeBps": 10,
+              "priceImpactBps": 11.88
+            },
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-ngnc",
+              "assetIn": "xlm",
+              "assetOut": "ngnc",
+              "amountIn": "9970.1570232",
+              "amountOut": "3754974.53508",
+              "feeBps": 0,
+              "priceImpactBps": 138.82
+            }
+          ]
+        }
+      ],
+      "amountIn": "2500",
+      "amountOut": "3754974.53508",
+      "minAmountOut": "3736199.6624046",
+      "effectivePrice": 1501.9898140319997,
+      "priceImpactBps": 150.53,
+      "feeBps": 10,
+      "fees": [
+        {
+          "venueId": "aquarius",
+          "feeBps": 10,
+          "amountIn": "2.5"
+        },
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "aquarius",
+        "sdex"
+      ],
+      "hopCount": 2,
+      "isSplit": false,
+      "shortfallBps": 119.68,
+      "warnings": [
+        "high-price-impact",
+        "thin-pool"
+      ]
+    },
+    {
+      "id": "route-wzkja8",
+      "rank": 5,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "2500",
+          "amountOut": "3754005.4218585",
+          "hops": [
+            {
+              "venueId": "aquarius",
+              "poolId": "fixture-aquarius-usdc-eurc-stable",
+              "assetIn": "usdc",
+              "assetOut": "eurc",
+              "amountIn": "2500",
+              "amountOut": "2314.3133547",
+              "feeBps": 4,
+              "priceImpactBps": 0.16
+            },
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-eurc",
+              "assetIn": "eurc",
+              "assetOut": "xlm",
+              "amountIn": "2314.3133547",
+              "amountOut": "9967.5461706",
+              "feeBps": 0,
+              "priceImpactBps": 16.34
+            },
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-ngnc",
+              "assetIn": "xlm",
+              "assetOut": "ngnc",
+              "amountIn": "9967.5461706",
+              "amountOut": "3754005.4218585",
+              "feeBps": 0,
+              "priceImpactBps": 138.78
+            }
+          ]
+        }
+      ],
+      "amountIn": "2500",
+      "amountOut": "3754005.4218585",
+      "minAmountOut": "3735235.3947492",
+      "effectivePrice": 1501.6021687434143,
+      "priceImpactBps": 155.04,
+      "feeBps": 4,
+      "fees": [
+        {
+          "venueId": "aquarius",
+          "feeBps": 4,
+          "amountIn": "1"
+        },
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "aquarius",
+        "sdex"
+      ],
+      "hopCount": 3,
+      "isSplit": false,
+      "shortfallBps": 122.23,
+      "warnings": [
+        "high-price-impact",
+        "thin-pool"
+      ]
+    }
+  ],
+  "bestRouteId": "route-wkn3c7",
+  "quotedAt": "2026-12-01T12:00:00.000Z",
+  "expiresAt": "2026-12-01T12:00:30.000Z"
+}

@@ -1,0 +1,268 @@
+{
+  "request": {
+    "from": "xlm",
+    "to": "usdc",
+    "amount": "4000000",
+    "mode": "strict-send",
+    "maxHops": 3,
+    "slippageBps": 50
+  },
+  "midPrice": 0.25,
+  "routes": [
+    {
+      "id": "route-5ofb89",
+      "rank": 1,
+      "legs": [
+        {
+          "share": 0.9,
+          "amountIn": "3600000",
+          "amountOut": "860643.1329894",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "3600000",
+              "amountOut": "860643.1329894",
+              "feeBps": 0,
+              "priceImpactBps": 435.39
+            }
+          ]
+        },
+        {
+          "share": 0.1,
+          "amountIn": "400000",
+          "amountOut": "96887.9607055",
+          "hops": [
+            {
+              "venueId": "classic-pools",
+              "poolId": "fixture-classic-pools-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "400000",
+              "amountOut": "96887.9607055",
+              "feeBps": 30,
+              "priceImpactBps": 284.96
+            }
+          ]
+        }
+      ],
+      "amountIn": "4000000",
+      "amountOut": "957531.093695",
+      "minAmountOut": "952743.4382265",
+      "effectivePrice": 0.23938277342373954,
+      "priceImpactBps": 420.38,
+      "feeBps": 3,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        },
+        {
+          "venueId": "classic-pools",
+          "feeBps": 30,
+          "amountIn": "1200"
+        }
+      ],
+      "venues": [
+        "sdex",
+        "classic-pools"
+      ],
+      "hopCount": 1,
+      "isSplit": true,
+      "shortfallBps": 0,
+      "warnings": [
+        "high-price-impact"
+      ]
+    },
+    {
+      "id": "route-a9s3wg",
+      "rank": 2,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "4000000",
+          "amountOut": "951864.2846369",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "4000000",
+              "amountOut": "951864.2846369",
+              "feeBps": 0,
+              "priceImpactBps": 479.45
+            }
+          ]
+        }
+      ],
+      "amountIn": "4000000",
+      "amountOut": "951864.2846369",
+      "minAmountOut": "947104.9632137",
+      "effectivePrice": 0.23796607115922835,
+      "priceImpactBps": 479.45,
+      "feeBps": 0,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "sdex"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 59.18,
+      "warnings": [
+        "high-price-impact",
+        "single-venue-concentration"
+      ]
+    },
+    {
+      "id": "route-4ercl8",
+      "rank": 3,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "4000000",
+          "amountOut": "771113.5546818",
+          "hops": [
+            {
+              "venueId": "classic-pools",
+              "poolId": "fixture-classic-pools-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "4000000",
+              "amountOut": "771113.5546818",
+              "feeBps": 30,
+              "priceImpactBps": 2267.98
+            }
+          ]
+        }
+      ],
+      "amountIn": "4000000",
+      "amountOut": "771113.5546818",
+      "minAmountOut": "767257.9869084",
+      "effectivePrice": 0.19277838867044547,
+      "priceImpactBps": 2267.98,
+      "feeBps": 30,
+      "fees": [
+        {
+          "venueId": "classic-pools",
+          "feeBps": 30,
+          "amountIn": "12000"
+        }
+      ],
+      "venues": [
+        "classic-pools"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 1946.86,
+      "warnings": [
+        "high-price-impact",
+        "single-venue-concentration"
+      ]
+    },
+    {
+      "id": "route-13eob61",
+      "rank": 4,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "4000000",
+          "amountOut": "677327.2023556",
+          "hops": [
+            {
+              "venueId": "aquarius",
+              "poolId": "fixture-aquarius-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "4000000",
+              "amountOut": "677327.2023556",
+              "feeBps": 10,
+              "priceImpactBps": 3225.37
+            }
+          ]
+        }
+      ],
+      "amountIn": "4000000",
+      "amountOut": "677327.2023556",
+      "minAmountOut": "673940.5663438",
+      "effectivePrice": 0.16933180058888975,
+      "priceImpactBps": 3225.37,
+      "feeBps": 10,
+      "fees": [
+        {
+          "venueId": "aquarius",
+          "feeBps": 10,
+          "amountIn": "4000"
+        }
+      ],
+      "venues": [
+        "aquarius"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 2926.32,
+      "warnings": [
+        "high-price-impact",
+        "single-venue-concentration"
+      ]
+    },
+    {
+      "id": "route-10w9ruo",
+      "rank": 5,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "4000000",
+          "amountOut": "606511.8199335",
+          "hops": [
+            {
+              "venueId": "soroswap",
+              "poolId": "fixture-soroswap-xlm-usdc",
+              "assetIn": "xlm",
+              "assetOut": "usdc",
+              "amountIn": "4000000",
+              "amountOut": "606511.8199335",
+              "feeBps": 30,
+              "priceImpactBps": 3912.98
+            }
+          ]
+        }
+      ],
+      "amountIn": "4000000",
+      "amountOut": "606511.8199335",
+      "minAmountOut": "603479.2608339",
+      "effectivePrice": 0.15162795498338086,
+      "priceImpactBps": 3912.98,
+      "feeBps": 30,
+      "fees": [
+        {
+          "venueId": "soroswap",
+          "feeBps": 30,
+          "amountIn": "12000"
+        }
+      ],
+      "venues": [
+        "soroswap"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 3665.88,
+      "warnings": [
+        "high-price-impact",
+        "single-venue-concentration"
+      ]
+    }
+  ],
+  "bestRouteId": "route-5ofb89",
+  "quotedAt": "2026-12-01T12:00:00.000Z",
+  "expiresAt": "2026-12-01T12:00:30.000Z"
+}

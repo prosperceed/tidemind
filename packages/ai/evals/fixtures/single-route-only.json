@@ -1,0 +1,59 @@
+{
+  "request": {
+    "from": "blnd",
+    "to": "xlm",
+    "amount": "2000",
+    "mode": "strict-send",
+    "maxHops": 3,
+    "slippageBps": 50
+  },
+  "midPrice": 0.24,
+  "routes": [
+    {
+      "id": "route-1k6mut1",
+      "rank": 1,
+      "legs": [
+        {
+          "share": 1,
+          "amountIn": "2000",
+          "amountOut": "477.6679149",
+          "hops": [
+            {
+              "venueId": "sdex",
+              "poolId": "fixture-sdex-blnd-xlm",
+              "assetIn": "blnd",
+              "assetOut": "xlm",
+              "amountIn": "2000",
+              "amountOut": "477.6679149",
+              "feeBps": 0,
+              "priceImpactBps": 1.09
+            }
+          ]
+        }
+      ],
+      "amountIn": "2000",
+      "amountOut": "477.6679149",
+      "minAmountOut": "475.2795753",
+      "effectivePrice": 0.2388339574468085,
+      "priceImpactBps": 1.09,
+      "feeBps": 0,
+      "fees": [
+        {
+          "venueId": "sdex",
+          "feeBps": 0,
+          "amountIn": "0"
+        }
+      ],
+      "venues": [
+        "sdex"
+      ],
+      "hopCount": 1,
+      "isSplit": false,
+      "shortfallBps": 0,
+      "warnings": []
+    }
+  ],
+  "bestRouteId": "route-1k6mut1",
+  "quotedAt": "2026-12-01T12:00:00.000Z",
+  "expiresAt": "2026-12-01T12:00:30.000Z"
+}
