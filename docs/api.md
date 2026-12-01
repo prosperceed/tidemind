@@ -30,6 +30,10 @@ Codes are stable. Clients branch on them, so they are never renamed; new codes a
 | `UPSTREAM_UNAVAILABLE` | 502 | A data source failed (live adapters, Phase 3) |
 | `AI_UNAVAILABLE` | 503 | Reserved; AI failures normally return a template fallback instead |
 | `INTERNAL_ERROR` | 500 | Bug on our side, including output that failed the response schema |
+| `UNAUTHORIZED` | 401 | No valid admin session |
+| `FORBIDDEN` | 403 | Signed in, but the role is too low, the request is cross-site, or a temporary password must be changed first |
+| `CONFLICT` | 409 | The change clashes with existing state, for example a duplicate admin email |
+| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console without a database |
 
 The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 
@@ -52,6 +56,27 @@ The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 | POST | `/api/quoting/simulate` | `{ strategy, limits }` | Simulated position, quote ladder, limit usage, PnL series |
 
 Amounts are decimal strings with up to 7 fractional digits, matching Stellar precision. Analytics values (USD, bps) are numbers.
+
+## Admin
+
+Admin endpoints need a session cookie from `POST /api/admin/auth/login`, and every write must come from the same origin. See [admin.md](admin.md) for roles and the security model.
+
+| Method | Path | Minimum role | Does |
+| --- | --- | --- | --- |
+| POST | `/api/admin/auth/login` | none | Signs in; sets the session cookie |
+| POST | `/api/admin/auth/logout` | none | Ends the session |
+| GET | `/api/admin/me` | viewer | The signed-in admin |
+| POST | `/api/admin/me/password` | viewer | Changes your password |
+| GET | `/api/admin/overview` | viewer | System health and recent activity |
+| GET | `/api/admin/venues` | viewer | Venues with adapter status, effective status and override |
+| POST | `/api/admin/venues/override` | operator | Sets or clears (`status: null`) a venue override |
+| GET | `/api/admin/ai` | viewer | AI settings, providers, cache stats, recent requests |
+| POST | `/api/admin/ai/settings` | operator | Pauses or resumes model calls, sets the rate limit |
+| POST | `/api/admin/ai/cache/clear` | operator | Empties the explanation cache |
+| GET, POST | `/api/admin/users` | owner | Lists admins, or creates one (returns a one-time temporary password) |
+| POST | `/api/admin/users/update` | owner | Changes another admin's role or status |
+| POST | `/api/admin/users/reset-password` | owner | Issues a new temporary password |
+| GET | `/api/admin/audit` | viewer | Audit entries, newest first. `action`, `limit` and `before` for paging |
 
 ## Example
 

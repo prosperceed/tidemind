@@ -17,6 +17,12 @@ pnpm db:seed
 Upserts the fixture venues, assets and pools for testnet. Idempotent.
 
 ```bash
+pnpm admin:create --email you@example.com --name "Your Name"
+```
+
+Creates an admin (owner by default; `--role operator` or `--role viewer` for others) and prints a one-time temporary password. See [admin.md](admin.md).
+
+```bash
 pnpm db:generate
 ```
 
@@ -54,5 +60,10 @@ psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
 | `wallet_profiles` | Public keys only, format-checked. No secrets anywhere |
 | `ai_cache` | Agent output cache with TTL |
 | `ai_requests` | One row per agent call: provider, model, latency, tokens, input hash. Never raw inputs |
+| `admin_users` | Admin accounts: role, status, scrypt password hash, lockout state |
+| `admin_sessions` | Admin sessions, stored as SHA-256 of the cookie token |
+| `audit_log` | Append-only record of admin actions |
+| `app_settings` | Runtime settings admins change without a deploy, such as the AI kill switch |
+| `venue_overrides` | Admin overrides of a venue's status, with reason and author |
 
 Never add a column for private keys, seeds, mnemonics or provider keys. `db/test/schema.test.ts` fails if one appears.

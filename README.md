@@ -79,6 +79,7 @@ Good places to start: a new venue adapter ([docs/extending.md](docs/extending.md
 - [AI layer](docs/ai.md): providers, fallbacks, caching, evals and honesty rules
 - [Extending](docs/extending.md): venue adapters, price sources, strategies, LLM providers
 - [Database](docs/database.md): tables and migrations
+- [Admin console](docs/admin.md): roles, tools and security model
 - [Threat model](docs/threat-model.md)
 - [Roadmap](docs/roadmap.md)
 - [Research notes](docs/research.md): every external fact we rely on, with sources

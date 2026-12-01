@@ -24,6 +24,9 @@ What could go wrong, what we do about it today, and what is still open. Scope is
 | Stale or manipulated venue prices produce bad routes | Stale-data and thin-pool warnings on routes; venue-divergence detector flags outliers | Cross-checking live venues against an independent price source (Phase 3) |
 | Phishing through a lookalike wallet prompt | Read-only connect through the official Freighter (Varial) SDK; no signing requests exist | |
 | Database stores something sensitive | Schema has no secret columns; `wallet_profiles` only accepts `G...` keys; a test fails on secret-like columns | Row-level access rules once user data exists |
+| Admin account takeover | scrypt hashes, 12-character minimum, per-client sign-in throttle, 15-minute lockout after 5 failures, identical responses for unknown emails, session tokens stored hashed, 12 h absolute and 2 h idle expiry | Multi-factor authentication |
+| Cross-site requests against the admin API | `SameSite=Strict` session cookie plus an explicit `Origin` check on every admin write | |
+| Rogue or careless admin | Role levels, no self-promotion or self-disable, last-owner protection, append-only audit log of every change | Two-person approval for taking venues offline |
 | Contract bugs (Phase 4) | Contracts start without custody of funds; admin and owner actions require auth; unit tests cover auth failures | External review before mainnet deployment |
 
 ## Non-goals for now
