@@ -76,7 +76,6 @@
     "navHow": "How it works",
     "navModules": "Modules",
     "navAi": "AI",
-    "eyebrow": "Liquidity engine for Stellar",
     "heroTitle": "Deeper liquidity for every Stellar pair",
     "heroBody": "Tidemind routes swaps across the SDEX orderbook, Classic pools and Soroban AMMs, helps market makers quote thin pairs inside strict limits, and backtests every strategy before funds move.",
     "heroPrimary": "Explore routes",

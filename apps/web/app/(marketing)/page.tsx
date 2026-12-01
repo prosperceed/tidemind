@@ -88,11 +88,7 @@ export default function LandingPage() {
           <div className="hero-surface relative overflow-hidden rounded-xl border border-line-strong">
             <GradientMesh className="h-[640px]" />
             <div className="relative px-6 pt-16 pb-12 text-center sm:px-12 sm:pt-20">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs text-fg-muted backdrop-blur">
-                <span aria-hidden className="size-1.5 rounded-full bg-positive" />
-                {t("landing.eyebrow")}
-              </p>
-              <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-medium tracking-tight text-balance text-white sm:text-6xl">
+              <h1 className="mx-auto max-w-3xl font-display text-4xl font-medium tracking-tight text-balance text-white sm:text-6xl">
                 {t("landing.heroTitle")}
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty text-fg-muted sm:text-lg">{t("landing.heroBody")}</p>
