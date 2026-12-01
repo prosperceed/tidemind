@@ -38,6 +38,7 @@ export type AiOrigin = z.infer<typeof AiOriginSchema>;
 
 export const AiFallbackReasonSchema = z.enum([
   "no-provider",
+  "disabled",
   "rate-limited",
   "timeout",
   "invalid-output",

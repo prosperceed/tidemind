@@ -8,6 +8,26 @@ import { InsightListSchema, InsightsQuerySchema } from "./insights";
 import { BacktestConfigSchema, BacktestResultSchema } from "./simulator";
 import { QuotingSimulationRequestSchema, QuotingSimulationSchema, QuotingStateSchema } from "./quoting";
 import { HealthSchema, NetworkInfoSchema, NetworkQuerySchema } from "./system";
+import {
+  AdminAiStateSchema,
+  AdminCacheClearedSchema,
+  AdminChangePasswordRequestSchema,
+  AdminCreateUserRequestSchema,
+  AdminLoginRequestSchema,
+  AdminMeSchema,
+  AdminOkSchema,
+  AdminOverviewSchema,
+  AdminTemporaryPasswordSchema,
+  AdminUpdateUserRequestSchema,
+  AdminUserIdRequestSchema,
+  AdminUserListSchema,
+  AdminUserSchema,
+  AdminVenueListSchema,
+  AiRuntimeSettingsSchema,
+  AuditPageSchema,
+  AuditQuerySchema,
+  VenueOverrideRequestSchema,
+} from "./admin";
 
 type EndpointDef = {
   method: "GET" | "POST";
@@ -83,6 +103,57 @@ export const endpoints = {
     body: QuotingSimulationRequestSchema,
     response: QuotingSimulationSchema,
   },
+
+  adminLogin: { method: "POST", path: "/api/admin/auth/login", body: AdminLoginRequestSchema, response: AdminMeSchema },
+  adminLogout: { method: "POST", path: "/api/admin/auth/logout", body: EmptyQuerySchema, response: AdminOkSchema },
+  adminMe: { method: "GET", path: "/api/admin/me", query: EmptyQuerySchema, response: AdminMeSchema },
+  adminChangePassword: {
+    method: "POST",
+    path: "/api/admin/me/password",
+    body: AdminChangePasswordRequestSchema,
+    response: AdminOkSchema,
+  },
+  adminOverview: { method: "GET", path: "/api/admin/overview", query: EmptyQuerySchema, response: AdminOverviewSchema },
+  adminVenues: { method: "GET", path: "/api/admin/venues", query: EmptyQuerySchema, response: AdminVenueListSchema },
+  adminVenueOverride: {
+    method: "POST",
+    path: "/api/admin/venues/override",
+    body: VenueOverrideRequestSchema,
+    response: AdminVenueListSchema,
+  },
+  adminAi: { method: "GET", path: "/api/admin/ai", query: EmptyQuerySchema, response: AdminAiStateSchema },
+  adminAiSettings: {
+    method: "POST",
+    path: "/api/admin/ai/settings",
+    body: AiRuntimeSettingsSchema,
+    response: AdminAiStateSchema,
+  },
+  adminAiCacheClear: {
+    method: "POST",
+    path: "/api/admin/ai/cache/clear",
+    body: EmptyQuerySchema,
+    response: AdminCacheClearedSchema,
+  },
+  adminUsers: { method: "GET", path: "/api/admin/users", query: EmptyQuerySchema, response: AdminUserListSchema },
+  adminCreateUser: {
+    method: "POST",
+    path: "/api/admin/users",
+    body: AdminCreateUserRequestSchema,
+    response: AdminTemporaryPasswordSchema,
+  },
+  adminUpdateUser: {
+    method: "POST",
+    path: "/api/admin/users/update",
+    body: AdminUpdateUserRequestSchema,
+    response: AdminUserSchema,
+  },
+  adminResetPassword: {
+    method: "POST",
+    path: "/api/admin/users/reset-password",
+    body: AdminUserIdRequestSchema,
+    response: AdminTemporaryPasswordSchema,
+  },
+  adminAudit: { method: "GET", path: "/api/admin/audit", query: AuditQuerySchema, response: AuditPageSchema },
 } as const satisfies Record<string, EndpointDef>;
 
 export type Endpoints = typeof endpoints;

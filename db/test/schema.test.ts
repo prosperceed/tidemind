@@ -1,10 +1,20 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import * as schema from "../src/schema";
 
-const migration = readFileSync(new URL("../migrations/0000_initial.sql", import.meta.url), "utf8");
-const rollback = readFileSync(new URL("../migrations/down/0000_initial.down.sql", import.meta.url), "utf8");
+const readAll = (dir: string, suffix: string) => {
+  const url = new URL(dir, import.meta.url);
+  return readdirSync(url)
+    .filter((file) => file.endsWith(suffix))
+    .sort()
+    .map((file) => readFileSync(new URL(file, url), "utf8"))
+    .join("\n");
+};
+const migrationFiles = readdirSync(new URL("../migrations/", import.meta.url)).filter((file) => file.endsWith(".sql"));
+const rollbackFiles = readdirSync(new URL("../migrations/down/", import.meta.url)).filter((file) => file.endsWith(".down.sql"));
+const migration = readAll("../migrations/", ".sql");
+const rollback = readAll("../migrations/down/", ".down.sql");
 
 const tables = Object.values(schema as Record<string, unknown>)
   .filter((value): value is PgTable => value instanceof PgTable)
@@ -17,7 +27,11 @@ describe("database schema", () => {
         "agent_configs",
         "ai_cache",
         "ai_requests",
+        "admin_sessions",
+        "admin_users",
         "alerts",
+        "app_settings",
+        "audit_log",
         "assets",
         "depth_snapshots",
         "pools",
@@ -25,10 +39,15 @@ describe("database schema", () => {
         "saved_routes",
         "simulation_results",
         "simulations",
+        "venue_overrides",
         "venues",
         "wallet_profiles",
       ].sort(),
     );
+  });
+
+  it("has a rollback file for every migration", () => {
+    expect(rollbackFiles.map((file) => file.replace(".down.sql", ".sql")).sort()).toEqual([...migrationFiles].sort());
   });
 
   it("has a committed migration and a rollback for every table", () => {
@@ -39,7 +58,8 @@ describe("database schema", () => {
   });
 
   it("has no column that could hold a secret", () => {
-    expect(migration).not.toMatch(/secret|private_key|seed_phrase|mnemonic/i);
+    expect(migration).not.toMatch(/secret|private_key|seed_phrase|mnemonic|"password"\s/i);
+    expect(migration).toContain("admin_users_password_is_hash");
   });
 
   it("keeps agent configs simulation-only and public keys well formed", () => {

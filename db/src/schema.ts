@@ -273,3 +273,83 @@ export const aiRequests = pgTable(
   },
   (table) => [index("ai_requests_agent_time_idx").on(table.agent, table.createdAt.desc())],
 );
+
+export const adminRoleEnum = pgEnum("admin_role", ["viewer", "operator", "owner"]);
+export const adminStatusEnum = pgEnum("admin_status", ["active", "disabled"]);
+
+/** Admin accounts. Passwords are scrypt hashes; plaintext is never stored. */
+export const adminUsers = pgTable(
+  "admin_users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    name: text("name").notNull(),
+    role: adminRoleEnum("role").notNull(),
+    status: adminStatusEnum("status").notNull().default("active"),
+    passwordHash: text("password_hash").notNull(),
+    mustChangePassword: boolean("must_change_password").notNull().default(true),
+    failedAttempts: integer("failed_attempts").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    uniqueIndex("admin_users_email_idx").on(table.email),
+    check("admin_users_email_lowercase", sql`${table.email} = lower(${table.email})`),
+    check("admin_users_password_is_hash", sql`${table.passwordHash} like 'scrypt$%'`),
+  ],
+);
+
+/** Sessions store a SHA-256 of the cookie token, so a database leak cannot be replayed as a login. */
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    userAgent: text("user_agent"),
+    createdAt: createdAt(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("admin_sessions_token_idx").on(table.tokenHash),
+    index("admin_sessions_user_idx").on(table.userId),
+  ],
+);
+
+/** Append-only record of admin actions. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    actorId: uuid("actor_id").references(() => adminUsers.id, { onDelete: "set null" }),
+    actorEmail: text("actor_email"),
+    action: text("action").notNull(),
+    targetType: text("target_type"),
+    targetId: text("target_id"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (table) => [index("audit_log_created_idx").on(table.createdAt.desc()), index("audit_log_action_idx").on(table.action)],
+);
+
+/** Runtime settings admins can change without a deploy, such as the AI kill switch. */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedBy: uuid("updated_by").references(() => adminUsers.id, { onDelete: "set null" }),
+  updatedAt: updatedAt(),
+});
+
+/** Admin overrides of a venue's adapter-reported status. No row means no override. */
+export const venueOverrides = pgTable("venue_overrides", {
+  venueId: text("venue_id").primaryKey(),
+  status: venueStatusEnum("status").notNull(),
+  reason: text("reason").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: updatedAt(),
+});

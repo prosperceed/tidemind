@@ -22,6 +22,10 @@ export const ErrorCodeSchema = z.enum([
   "UPSTREAM_UNAVAILABLE",
   "AI_UNAVAILABLE",
   "INTERNAL_ERROR",
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "CONFLICT",
+  "NOT_CONFIGURED",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
 
@@ -75,4 +79,8 @@ export const HTTP_STATUS_BY_CODE: Record<ErrorCode, number> = {
   UPSTREAM_UNAVAILABLE: 502,
   AI_UNAVAILABLE: 503,
   INTERNAL_ERROR: 500,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  CONFLICT: 409,
+  NOT_CONFIGURED: 503,
 };

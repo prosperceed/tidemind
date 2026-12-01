@@ -23,7 +23,8 @@
     "db:generate": "pnpm --filter @tidemind/db generate",
     "db:migrate": "pnpm --filter @tidemind/db migrate",
     "db:seed": "pnpm --filter @tidemind/db seed",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "admin:create": "pnpm --filter @tidemind/db admin:create"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
