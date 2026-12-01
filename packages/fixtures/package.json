@@ -1,0 +1,18 @@
+{
+  "name": "@tidemind/fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Synthetic, clearly labelled fixture data shared by the API fixture adapters, the database seed and tests. Not market data.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tidemind/schemas": "workspace:*"
+  }
+}
