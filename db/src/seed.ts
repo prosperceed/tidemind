@@ -1,6 +1,7 @@
 import { FIXTURE_ASSETS, FIXTURE_POOLS, VENUE_INFO, poolSpecId } from "@tidemind/fixtures";
 import { createDb } from "./client";
 import { getDatabaseUrl } from "./env";
+import { describeError } from "./errors";
 import { assets, pools, venues } from "./schema";
 
 /**
@@ -58,6 +59,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(describeError(error));
   process.exit(1);
 });

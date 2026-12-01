@@ -1,6 +1,7 @@
 import { migrate } from "drizzle-orm/neon-http/migrator";
 import { createDb } from "./client";
 import { getDatabaseUrl } from "./env";
+import { describeError } from "./errors";
 
 /** Applies every pending migration in db/migrations, in order. Safe to re-run. */
 async function main() {
@@ -10,6 +11,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(describeError(error));
   process.exit(1);
 });

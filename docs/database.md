@@ -22,6 +22,14 @@ pnpm db:generate
 
 Generates a new numbered migration from schema changes. Commit it with the schema change and add a matching rollback file.
 
+The `db:*` scripts read `DATABASE_URL` from the repository-root `.env` (the one `pnpm bootstrap` creates). A value already exported in your shell or set in CI takes precedence over the file. Paste the Neon connection string as is; quotes are optional.
+
+### Troubleshooting
+
+- **`DATABASE_URL must be a Postgres connection string`**: the root `.env` has no `DATABASE_URL`, or it is empty. The error message prints the exact file path it looked at.
+- **`fetch failed` or `ETIMEDOUT`**: the Neon driver talks to Neon over HTTPS. On networks without working IPv6, Node's default dual-stack connect gives each attempt only 250 ms, which a slow IPv4 link can miss. The db client raises that per-attempt timeout to 2 s, so this should no longer happen; if it does, check that `curl -4 https://<your-neon-host>/sql` reaches the host from the same machine.
+- Errors print every nested cause, with the connection string redacted.
+
 ## Rollback
 
 Every migration has a reverse script in `db/migrations/down/`. They are destructive and run by hand:
