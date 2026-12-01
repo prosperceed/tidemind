@@ -202,6 +202,9 @@ importers:
       '@tidemind/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@tidemind/db':
+        specifier: workspace:*
+        version: link:../../db
       '@tidemind/fixtures':
         specifier: workspace:*
         version: link:../../packages/fixtures
@@ -214,6 +217,9 @@ importers:
       clsx:
         specifier: 2.1.1
         version: 2.1.1
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@neondatabase/serverless@1.2.2)
       lucide-react:
         specifier: 1.84.0
         version: 1.84.0(@types/react@19.3.3)(react@19.3.1)

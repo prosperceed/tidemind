@@ -11,14 +11,20 @@ export type MarketSnapshot = {
 };
 
 /**
- * Loads every adapter's pools and statuses once per request. Offline venues
- * are kept in `statuses` but their pools are left out of routing.
+ * Loads every adapter's pools and statuses once per request. Admin overrides
+ * replace an adapter's own status. Offline venues are kept in `statuses` but
+ * their pools are left out of routing.
  */
-export async function loadSnapshot(context: MarketContext, now: Date, signal?: AbortSignal): Promise<MarketSnapshot> {
+export async function loadSnapshot(
+  context: MarketContext,
+  now: Date,
+  signal?: AbortSignal,
+  overrides: ReadonlyMap<string, VenueStatus> = new Map(),
+): Promise<MarketSnapshot> {
   const ctx = { now, signal };
   const results = await Promise.all(
     context.adapters.map(async (adapter) => {
-      const status = await adapter.status(ctx);
+      const status = overrides.get(adapter.venue.id) ?? (await adapter.status(ctx));
       const pools = status === "offline" ? [] : await adapter.listPools(ctx);
       return { adapter, status, pools };
     }),

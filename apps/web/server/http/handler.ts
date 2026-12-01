@@ -30,6 +30,8 @@ export type HandlerContext<N extends EndpointName> = {
 export type HandlerResult<N extends EndpointName> = {
   data: EndpointResponse<N>;
   source: DataSource;
+  /** Extra response headers, for example Set-Cookie from the admin login. */
+  headers?: Record<string, string>;
 };
 
 export type HandlerOptions = {
@@ -121,7 +123,7 @@ export function defineHandler<N extends EndpointName>(
         data: output.data,
         meta: { requestId, generatedAt: new Date().toISOString(), source: result.source, network },
       };
-      return json(envelope, 200, { "x-request-id": requestId });
+      return json(envelope, 200, { ...result.headers, "x-request-id": requestId });
     } catch (error) {
       unstable_rethrow(error);
       if (error instanceof ApiFailure) return errorResponse(error, requestId);
