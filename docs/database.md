@@ -51,7 +51,7 @@ psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
 | `venues` | Venue metadata and adapter id |
 | `assets` | Assets per network; issuer and contract id format-checked |
 | `pools` | Pools per venue and pair, with on-chain id when real |
-| `depth_snapshots` | Time series of pool state, depth, spread and TVL; feeds the simulator |
+| `depth_snapshots` | Time series of pool state, depth, spread and TVL; feeds the simulator. Not written yet: live depth samples are kept in memory today, and persisting them is a drafted issue |
 | `quote_snapshots` | Router results for audit and replay |
 | `saved_routes` | User-saved route queries |
 | `simulations`, `simulation_results` | Backtest and quoting runs |
@@ -59,7 +59,7 @@ psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
 | `agent_configs` | Quoting agent settings; a check constraint allows only `simulation` mode |
 | `wallet_profiles` | Public keys only, format-checked. No secrets anywhere |
 | `ai_cache` | Agent output cache with TTL |
-| `ai_requests` | One row per agent call: provider, model, latency, tokens, input hash. Never raw inputs |
+| `ai_requests` | One row per agent call (route-explainer and insight-writer; provider calls and fallbacks, not cache hits): provider, model, latency, input hash. Never raw inputs |
 | `admin_users` | Admin accounts: role, status, scrypt password hash, lockout state |
 | `admin_sessions` | Admin sessions, stored as SHA-256 of the cookie token |
 | `audit_log` | Append-only record of admin actions |

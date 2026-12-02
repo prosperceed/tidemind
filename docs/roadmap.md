@@ -12,17 +12,28 @@ Tidemind is built in phases. Each phase ends with a working, tested state and a 
 - Drizzle schema and SQL migrations, seed script
 - Research notes, docs, CI, issue drafts
 
+## Partly live (2026-12-02)
+
+Ahead of the phase plan, parts of Phases 2 and 3 now run on real data:
+
+- Live mainnet market data from Horizon: SDEX order books and Classic pools for 9 pairs, real USD prices, 24-hour volume, real depth samples (see [architecture.md](architecture.md#live-market-data))
+- The insight-writer agent writes up live detector findings; both agents honor the admin kill switch and log their calls
+- Admin console with roles, audit log, venue overrides and AI controls (see [admin.md](admin.md))
+- Read-only wallet balances in Settings, read in the browser from Horizon
+
+Left on purpose for contributors, each with a drafted issue: live Soroban AMM adapters (Aquarius, Soroswap, Phoenix, Comet), persisting depth history, and the items below.
+
 ## Phase 2: Backend and database
 
 - Neon wired in; `ai_cache` replaces the in-memory cache
-- Scheduled jobs: depth snapshots, detector runs, insight-writer agent
+- Scheduled jobs: depth snapshots into `depth_snapshots`, detector runs, insight-writer agent ahead of page views
 - Shared rate limit store
 - Saved routes and wallet profiles (public keys only)
 
 ## Phase 3: Routing and pricing engine
 
 - `packages/engine` with fixed-point math and an optimizer for splits across more than two paths
-- Live adapters: Horizon orderbook and Classic pools, Soroban AMMs over RPC (Soroswap, Aquarius, Phoenix, Comet), behind the existing interfaces
+- Live adapters for Soroban AMMs over RPC or venue APIs (Soroswap, Aquarius, Phoenix, Comet), behind the existing interfaces. Horizon orderbook and Classic pools are done
 - Independent price source for sanity checks
 
 ## Phase 4: Soroban contracts (first contracts done)

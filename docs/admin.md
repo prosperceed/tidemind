@@ -35,8 +35,8 @@ Every role can change its own password. Nobody can change their own role or stat
 | Page | What it does |
 | --- | --- |
 | Overview | Database reachability and latency, venue status counts, model calls on or off, AI requests in the last 24 hours by origin, admin counts, recent activity |
-| Venues | Override a venue's adapter-reported status. **Offline** removes the venue from routing and from the public pool lists for every user within 10 seconds. Every override needs a reason |
-| AI controls | Pause model calls (explanations fall back to the deterministic template), set the per-client rate limit on `/api/ai/*`, see provider configuration (never keys), cache hit rate, clear the cache, recent requests |
+| Venues | Override a venue's adapter-reported status. **Offline** removes the venue from routing and from the public pool lists for every user within 10 seconds. Every override needs a reason. Admin pages read mainnet, which is live when `TIDEMIND_DATA_SOURCE=live` |
+| AI controls | Pause model calls (route explanations and insight text both fall back to their deterministic templates), set the per-client rate limit on `/api/ai/*`, see provider configuration (never keys), cache hit rate, clear the cache, recent requests |
 | Users | Add admins (a one-time temporary password is shown once), change roles, disable or re-enable, reset passwords |
 | Audit log | Every admin action and failed sign-in, newest first, filterable by action. Append-only |
 | Account | Profile, session expiry, change password |

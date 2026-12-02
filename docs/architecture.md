@@ -8,23 +8,26 @@ Tidemind is a pnpm monorepo with one Next.js app and a few small packages. The r
 flowchart LR
   subgraph Browser
     UI[Screens<br/>apps/web/features] --> SDK[@tidemind/sdk<br/>typed client]
-    Wallet[Wallet connector<br/>read-only] -.public key stays in browser.- UI
+    Wallet[Wallet connector<br/>read-only] -. balances, read directly .-> HorizonB[(Horizon)]
   end
 
   SDK -- "HTTPS /api/*<br/>Zod-validated envelope" --> Handlers
 
   subgraph Server [Next.js route handlers]
     Handlers[defineHandler<br/>validate in, validate out] --> Services[Services<br/>market, routing, insights,<br/>simulator, quoting]
-    Handlers --> AI[@tidemind/ai<br/>route-explainer]
-    Services --> Snapshot[Market snapshot]
-    Snapshot --> Adapters[VenueAdapter x6<br/>PriceSource]
+    Handlers --> AI[@tidemind/ai<br/>route-explainer, insight-writer]
+    Handlers --> Admin[Admin console<br/>sessions, roles, audit]
+    Services --> Snapshot[Market snapshot<br/>per network]
+    Admin -. venue overrides, AI kill switch .-> Snapshot
+    Snapshot --> Live[Live context<br/>mainnet]
+    Snapshot --> Fixture[Fixture context<br/>testnet, offline]
   end
 
-  Adapters --> Fixtures[(@tidemind/fixtures<br/>Phase 1)]
-  Adapters -. Phase 3 .-> Stellar[(Horizon / RPC /<br/>venue contracts)]
+  Live --> Cache[LiveMarket cache<br/>20 to 30 s, stale on error] --> Horizon[(Mainnet Horizon<br/>order_book, liquidity_pools,<br/>trade_aggregations)]
+  Fixture --> Fixtures[(@tidemind/fixtures)]
+  Live -. open issues .-> Soroban[(Soroban AMMs<br/>Aquarius, Soroswap,<br/>Phoenix, Comet)]
   AI --> Chain[ProviderChain] --> Groq[Groq] & Ollama[Ollama] & Mock[Mock]
-  AI --> Cache[(AiCache<br/>memory, then ai_cache table)]
-  Services -. Phase 2 .-> DB[(Neon Postgres<br/>@tidemind/db)]
+  Admin --> DB[(Neon Postgres<br/>@tidemind/db)]
 ```
 
 ## Layers
@@ -37,7 +40,32 @@ flowchart LR
 
 **Services: `apps/web/server/data/services`.** Pure functions over a `MarketSnapshot`: venue and pool listings, pair health, gap detectors, insights, the backtest and the quoting simulation. They never fetch; the snapshot loader does that once per request.
 
-**Adapters: `apps/web/server/data/adapters`.** `VenueAdapter` lists pools in a normalized `PoolState` shape and prices swaps. `PriceSource` supplies USD reference prices. `registry.ts` is the one place that decides which adapters run. Phase 1 registers six fixture venue adapters and a fixture price source.
+**Adapters.** `VenueAdapter` lists pools in a normalized `PoolState` shape and prices swaps. `PriceSource` supplies USD reference prices; `VolumeSource` supplies 24-hour volume per pair. `server/data/registry.ts` is the one place that decides which context serves a request:
+
+| `TIDEMIND_DATA_SOURCE` | Mainnet | Testnet |
+| --- | --- | --- |
+| `live` (default in `.env.example`) | Live context: `HorizonSdexAdapter`, `HorizonClassicPoolAdapter`, `HorizonPriceSource`, `HorizonVolumeSource` | Fixture context (testnet has no real markets) |
+| `fixture` | Fixture context | Fixture context |
+
+The fixture context serves six synthetic venues from `@tidemind/fixtures`. The live context serves two real venues and lists the four Soroban AMMs as `planned`; the API returns them so the UI can point contributors at the open issues.
+
+## Live market data
+
+Code lives in `apps/web/server/data/live`.
+
+- **Horizon client** (`horizon-client.ts`): the three read endpoints Tidemind needs plus account balances, each response validated with Zod, each call bounded by a 12 second timeout. Parameter names and units were verified against live Horizon; see [research.md](research.md#10-live-data-verification-2026-12-02).
+- **Assets** (`assets.ts`): six mainnet assets with issuers verified by holder count, home domain and, where available, the issuer's `stellar.toml`. Nine tracked pairs.
+- **Cache** (`market.ts`): `LiveMarket` caches order books for 20 s, pools for 30 s and volume for 5 minutes, deduplicates in-flight requests, and serves the last good value for up to 15 minutes when Horizon fails. Stale values are flagged, which marks the venue `degraded` and feeds the stale-quotes detector.
+- **Order books**: Horizon reports ask amounts in the base asset and bid amounts in the counter asset; bids are converted to base units.
+- **Prices** (`prices.ts`): USDC is the $1 anchor. Every other asset is priced through tracked pairs, using the book mid when the spread is under 200 bps and the Classic pool spot price otherwise (thin books such as XLM/NGNC have mids far from any traded price).
+- **Volume** (`volumes.ts`): hourly trade aggregations over 24 hours, in the counter asset, converted to USD. Reported per pair; per-pool volume is `null` because Horizon does not split it.
+- **Depth trend** (`depth-history.ts`): real depth samples, one every 5 minutes, up to 48, kept in memory. The dashboard says "Collecting" until there are two. Persisting them is an open issue.
+- **Warm-up**: at startup, `instrumentation.ts` loads one live snapshot in the background, so the first visitor does not wait on cold Horizon requests.
+- **Failure**: if no market can be read, the API answers `UPSTREAM_UNAVAILABLE` rather than an empty market. A partly failing load marks the affected venue `degraded`.
+
+## Admin influence on market data
+
+Admin venue overrides (`venue_overrides`) replace an adapter's status in the snapshot; `offline` removes the venue from routing and listings. The AI kill switch (`app_settings`) makes both agents serve templates. Both are cached for 10 seconds per server instance. See [admin.md](admin.md).
 
 **Pricing math: `apps/web/server/data/pricing`.** Constant product, StableSwap (two coins, rate-normalized), Balancer-style weighted pools and orderbook walking. Phase 3 moves this into `packages/engine` with fixed-point arithmetic.
 
@@ -49,7 +77,7 @@ flowchart LR
 
 ## Determinism
 
-Fixture data is generated from fixed specs and seeded PRNGs. The same request against the same clock produces the same response, which keeps tests and screenshots stable. Timestamps are relative to request time so the UI looks current, and every response says `source: "fixture"`.
+Live data is not deterministic, so tests replay recorded mainnet Horizon responses from `apps/web/test/fixtures/horizon` through a fetch double. Fixture data is generated from fixed specs and seeded PRNGs. The same request against the same clock produces the same response, which keeps tests and screenshots stable. Timestamps are relative to request time so the UI looks current, and every response says `source: "fixture"`.
 
 ## Pair health score
 
@@ -80,7 +108,7 @@ The AI layer never decides whether something is a gap; it only writes text for f
 
 | Phase | Replaces |
 | --- | --- |
-| 2. Backend and DB | In-memory AI cache with `ai_cache`, fixture snapshots with stored `depth_snapshots`, scheduled insight generation |
-| 3. Engine | Fixture router and pricing with `packages/engine`; fixture adapters with Horizon, RPC and venue adapters |
+| 2. Backend and DB | In-memory AI cache with `ai_cache`; in-memory depth history with stored `depth_snapshots`; scheduled insight generation |
+| 3. Engine | Fixture router and pricing with `packages/engine`; Soroban AMM adapters over RPC or venue APIs (SDEX and Classic pools are already live) |
 | 4. Contracts | Adds Soroban contracts under `/contracts` |
 | 5. Agent and simulator | Quote-advisor agent; ledger replay in `/simulator` behind the existing backtest schema |

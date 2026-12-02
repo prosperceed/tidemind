@@ -6,7 +6,7 @@
 
 ## Context
 
-The chart library has line, depth, stacked bar, meter and sparkline charts. Pair detail views will need OHLC candles once trade aggregation data arrives (Horizon `GET /trade_aggregations`).
+The chart library has line, depth, stacked bar, meter and sparkline charts. Pair detail views need OHLC candles. The live Horizon client already calls `GET /trade_aggregations` (hourly buckets with open, high, low, close and volume) for 24-hour volume, so the data source exists; this issue is the chart component.
 
 ## Acceptance criteria
 

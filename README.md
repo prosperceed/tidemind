@@ -2,7 +2,7 @@
 
 Tidemind is a liquidity engine for the Stellar network. It routes swaps across every venue, helps market makers quote thin pairs inside hard risk limits, and backtests strategies before any funds move. Language models explain results; deterministic code makes every decision.
 
-> **Status: early.** The interface, API contract and AI layer are built. Market data is synthetic fixture data until the live adapters land (see the [roadmap](docs/roadmap.md)). Every screen labels mock data as mock data.
+> **Status: early, partly live.** On mainnet, the SDEX orderbook and Classic liquidity pools are read live from Horizon for nine real pairs, with real prices, depth, spreads and 24-hour volume. Two AI agents work on that data: one explains routes, one writes up liquidity gaps. Soroban AMMs (Soroswap, Aquarius, Phoenix, Comet) are not live yet; their adapters are open contributor issues. Testnet has no real markets, so it serves labelled fixture data. Every screen says which kind of data it shows. See the [roadmap](docs/roadmap.md).
 
 ## The problem
 
@@ -12,12 +12,14 @@ Liquidity on Stellar is split across the Classic DEX orderbook (SDEX), Classic l
 
 | Module | What it does | State |
 | --- | --- | --- |
-| Router | Best path and split for a swap across all venues, with fee, impact and minimum-received breakdowns | UI and API done, fixture-grade router |
-| Quoting agent | Spreads and inventory for thin pairs, clamped by user-set risk limits | Simulation console done |
-| Simulator | Backtests routes and strategies against a single-venue baseline | UI and API done, fixture replay |
-| Insights | Liquidity gaps and anomalies from classical detectors, written up in plain language | Detectors done, template text |
+| Market data | Live depth, spreads, prices and 24h volume for 9 mainnet pairs, from Horizon | **Live** for SDEX and Classic pools; Soroban AMMs open for contributors |
+| Router | Best path and split for a swap across venues, with fee, impact and minimum-received breakdowns | Routes over live SDEX and Classic pool data; the optimizer is still a simple one (Phase 3) |
+| Insights | Liquidity gaps and anomalies from classical detectors, written up by the insight-writer agent | **Live** detectors on real data; AI text with template fallback |
+| Quoting agent | Spreads and inventory for thin pairs, clamped by user-set risk limits | Simulation console on live prices. The `risk-guard` Soroban contract can check quotes on-chain; wiring the console to it is Phase 5 |
+| Simulator | Backtests routes and strategies against a single-venue baseline | Current live pools replayed along a synthetic depth path; ledger replay is Phase 5 |
+| Admin console | Pause venues, pause AI, manage admins, audit log | Done, needs a database |
 
-The AI layer (`packages/ai`) explains why a route was chosen. It never signs, never moves funds and never changes risk limits. See [docs/ai.md](docs/ai.md).
+Two AI agents run on this data, through `packages/ai`: **route-explainer** says why a route won, and **insight-writer** turns detector findings into short alerts. Both are schema-validated, cached, rate limited and fall back to deterministic templates. They never sign, never move funds and never change risk limits. See [docs/ai.md](docs/ai.md).
 
 ## Run it in two minutes
 
@@ -31,13 +33,13 @@ pnpm bootstrap
 pnpm dev
 ```
 
-Open http://localhost:3000. `pnpm bootstrap` installs dependencies and creates `.env` from `.env.example`; the defaults run everything offline on fixture data with the deterministic mock AI provider.
+Open http://localhost:3000. `pnpm bootstrap` installs dependencies and creates `.env` from `.env.example`. The defaults read live mainnet data from a public Horizon (no key needed) and use the deterministic mock AI provider. To work fully offline, set `TIDEMIND_DATA_SOURCE=fixture`.
 
 Optional extras:
 
 - **Hosted AI:** set `GROQ_API_KEY` in `.env`. The model IDs in `.env.example` are suggestions; check Groq's model list. The Route Explorer switches to Groq automatically and falls back to the template if Groq is rate limited.
 - **Local AI:** run [Ollama](https://ollama.com), then set `OLLAMA_BASE_URL` and the two `OLLAMA_MODEL_*` variables.
-- **Wallet:** install the Freighter (now Varial) extension and click Connect wallet. The connection is read-only.
+- **Wallet:** install the Freighter (now Varial) extension and click Connect wallet. The connection is read-only. Settings shows your real balances, read in the browser straight from Horizon; your key is never sent to Tidemind.
 - **Database:** set `DATABASE_URL` to a Neon connection string, then run `pnpm db:migrate` and `pnpm db:seed`. The app does not read the database yet.
 
 ## Checks
@@ -70,7 +72,7 @@ docs                Architecture, research, roadmap, threat model, issue drafts
 3. Comment to be assigned, and wait for assignment before you start.
 4. Run `pnpm check` before you open the PR, and link it with `Closes #<issue>`.
 
-Good places to start: a new venue adapter ([docs/extending.md](docs/extending.md)), a new chart, a locale ([docs/i18n.md](docs/i18n.md)), or an eval case for the route explainer.
+Good places to start: a live Soroban AMM adapter for Aquarius, Soroswap, Phoenix or Comet ([docs/extending.md](docs/extending.md)), persisting depth history to Postgres, a new chart, a locale ([docs/i18n.md](docs/i18n.md)), or an eval case for one of the agents.
 
 ## Docs
 

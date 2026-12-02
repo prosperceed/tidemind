@@ -19,19 +19,27 @@ interface VenueAdapter {
 
 `PoolState` is a discriminated union on `model`: `orderbook` (bids and asks), `constant-product`, `stable` (with `amp` and USD `rates`) and `weighted` (with `weights`). Map the venue's native data into one of these and the router, depth metrics and detectors work unchanged. If the venue needs a model that is not here (for example concentrated liquidity), add a variant to `PoolState`, its math in `pricing/`, and tests.
 
-Working examples: `FixtureVenueAdapter` serves the six fixture venues in `@tidemind/fixtures`.
+Working examples:
 
-To add a venue:
+- `HorizonSdexAdapter` and `HorizonClassicPoolAdapter` in `server/data/live/adapters.ts` read real mainnet data through the shared `LiveMarket` cache. Copy these for a new live venue.
+- `FixtureVenueAdapter` serves the six synthetic venues in `@tidemind/fixtures`, used offline and on testnet.
 
-1. Add its metadata to `packages/fixtures/src/venues.ts` (or a live config) with a docs URL you have read.
-2. Implement the adapter in `apps/web/server/data/adapters/`. Live adapters must pass an `AbortSignal` to every fetch and throw `ApiFailure("UPSTREAM_UNAVAILABLE", ...)` on failure.
-3. Register it in `server/data/registry.ts`.
-4. Add tests: pool normalization from a recorded response, and a quote against known reserves.
-5. Never hardcode contract addresses you have not confirmed in the venue's own docs. Put them in config and cite the source in `docs/research.md`.
+To add a live venue (for example a Soroban AMM):
+
+1. Confirm the venue's API or contract interface in its own docs and record it in `docs/research.md` with links.
+2. Add a fetch method to `LiveMarket` (cached, deduplicated, stale on error) or a small client next to `horizon-client.ts`, with Zod parsing and a timeout.
+3. Implement the adapter in `server/data/live/`. Map native data into `PoolState`, report `degraded` when some pairs fail and `offline` when all do.
+4. Register it in `createLiveMarketContext` in `server/data/registry.ts` and remove its id from `plannedVenues`.
+5. Add tests that replay a recorded response from `apps/web/test/fixtures/` through a fetch double (see `test/live-helpers.ts`), plus a quote against known reserves.
+6. Never hardcode contract addresses you have not confirmed in the venue's own docs. Put them in config and cite the source in `docs/research.md`.
 
 ## Price sources
 
-Interface: `PriceSource` in the same file, `getUsdPrices(assetIds, ctx)`. Used for USD normalization and analytics only, never for execution. `FixturePriceSource` is the working example. Candidates: a Horizon trade-aggregation source, or an oracle reader over RPC.
+Interface: `PriceSource` in the same file, `getUsdPrices(assetIds, ctx)`. Used for USD normalization and analytics only, never for execution. Working examples: `HorizonPriceSource` (USDC anchored at $1, other assets priced through tracked pairs from book mids or pool spot prices) and `FixturePriceSource`. Candidates: an oracle reader over RPC, or a second independent source to cross-check the first.
+
+## Volume sources
+
+Interface: `VolumeSource`, `getPairVolumesUsd(ctx)`, returning 24-hour USD volume per pair id. `HorizonVolumeSource` sums hourly trade aggregations. Fixture contexts set it to `null` and synthesize per-pool volume instead.
 
 ## Quoting strategies
 

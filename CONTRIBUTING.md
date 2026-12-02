@@ -21,7 +21,7 @@ pnpm bootstrap
 pnpm dev
 ```
 
-Node 22.12+ and pnpm 12. Nothing else is required. See the README for optional Groq, Ollama, wallet and database setup.
+Node 22.12+ and pnpm 12. Nothing else is required. The default `.env` reads live mainnet data from a public Horizon; set `TIDEMIND_DATA_SOURCE=fixture` to work offline. Tests never touch the network: they replay recorded Horizon responses from `apps/web/test/fixtures/horizon`. See the README for optional Groq, Ollama, wallet and database setup.
 
 ## Branches and commits
 
@@ -53,7 +53,7 @@ A maintainer reviews within 48 hours. Expect concrete comments; we approve once 
 
 | You want to | Look at |
 | --- | --- |
-| Add a venue | `apps/web/server/data/adapters`, [docs/extending.md](docs/extending.md) |
+| Add a live venue | `apps/web/server/data/live`, [docs/extending.md](docs/extending.md) |
 | Change the API | `packages/schemas/src/endpoints.ts`, then the route handler, then [docs/api.md](docs/api.md) |
 | Change a prompt | Add a new version file in `packages/ai/prompts`, run `pnpm eval:ai` |
 | Add a screen state or component | `apps/web/components`, `apps/web/features` |

@@ -6,13 +6,14 @@
 
 ## Context
 
-Insight text is produced by `describe()` in `server/data/services/insights.ts`. Before the insight-writer agent lands, the template should live where its fallback will live and be tested.
+The insight-writer agent (`packages/ai/src/agents/insight-writer.ts`) now writes the most severe insights and falls back to template text produced by `describe()` in `apps/web/server/data/services/insights.ts`. The template should live next to the agent in `packages/ai`, like the route explainer's, and have its own tests.
 
 ## Acceptance criteria
 
 - [ ] Move the template into `packages/ai/src/agents/insight-writer-template.ts` with an input schema of detector findings
 - [ ] Titles stay under 140 characters and bodies under 600, matching `InsightSchema`
 - [ ] The insights service calls the template; responses are unchanged
+- [ ] The insight-writer eval check "template also passes" keeps passing
 
 ## Files or modules to touch
 

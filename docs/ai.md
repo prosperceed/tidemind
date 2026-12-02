@@ -30,7 +30,7 @@ Groq limits are per organization and per model and change over time; the console
 
 - Results are cached by `agent:promptVersion:sha256(canonical input)`. Phase 1 uses an in-memory LRU with a 15 minute TTL; Phase 2 moves it to the `ai_cache` table with the same interface.
 - `/api/ai/*` routes have a per-client token bucket (`AI_RATE_LIMIT_PER_MINUTE`, default 12).
-- Insights are generated on a schedule, not per page view (Phase 2).
+- The insight-writer only writes the six most severe insights per request, and its results are cached for 30 minutes by finding, so repeat page views cost no model calls. Moving it to a schedule is Phase 2.
 - No client component ever calls a model.
 
 ## Agents
@@ -38,7 +38,7 @@ Groq limits are per organization and per model and change over time; the console
 | Agent | Status | Input | Output |
 | --- | --- | --- | --- |
 | `route-explainer` | Built | Chosen route, alternatives, mid price, warnings | Summary, 2 to 4 reasons, up to 3 risks, confidence |
-| `insight-writer` | Phase 2 | Detector findings and signals | Short alert text. Phase 1 serves template text labelled as such |
+| `insight-writer` | Built | One detector finding: pair, kind, severity, venues, measured signals | Title and two or three sentence body. Falls back to the detector's template text |
 | `quote-advisor` | Phase 5 | Pair stats and user limits | Spread and inventory proposals, clamped by limits in code |
 
 ### Route explainer flow
@@ -53,9 +53,19 @@ Groq limits are per organization and per model and change over time; the console
 
 Prompts are versioned files in `packages/ai/prompts/<agent>/vN.ts`, exporting `version`, `system`, `buildUser` and `parseUser`. To change a prompt, add `v2.ts`, point `prompts/index.ts` at it and run the evals. The version is part of the cache key, so old outputs are never served for a new prompt.
 
+### Insight writer flow
+
+1. The insights service runs the classical detectors on the snapshot (live or fixture) and writes template text for every finding.
+2. The six most severe findings go to the agent with public facts only: pair codes, venue names and the measured signals.
+3. Paused by an admin, no provider, rate limited, timeout, or two invalid outputs: the template text stays, and the card says so.
+4. Each card carries `text.origin`, `text.provider` and `text.promptVersion`. Provider calls and fallbacks (not cache hits) are logged in the admin AI request log.
+
 ## Evals
 
-`packages/ai/evals` holds quote fixtures and content checks: schema validity, mentions of the destination asset and a chosen venue, no account ids, no trading advice, warnings surfaced as risks, and no high confidence when warnings exist.
+`packages/ai/evals` holds fixtures and content checks for both agents.
+
+- **route-explainer**: quote fixtures; checks schema validity, mentions of the destination asset and a chosen venue, no account ids, no trading advice, warnings surfaced as risks, and no high confidence when warnings exist.
+- **insight-writer**: findings taken from live mainnet detector output (`evals/insight-fixtures`); checks schema validity, that the pair is named and a measured value is used, no trading advice or price predictions, no account ids, and no claim that manipulation happened. The template text for every case must pass the same checks, so fallbacks are safe too.
 
 ```bash
 pnpm eval:ai
@@ -65,4 +75,4 @@ pnpm eval:ai
 pnpm eval:ai --provider groq
 ```
 
-The first runs offline against the mock provider and is part of CI. The second needs `GROQ_API_KEY` and fails if the model falls back to the template. Add a case by dropping a quote JSON into `evals/fixtures/`.
+The first runs offline against the mock provider and is part of CI. The second needs `GROQ_API_KEY` and fails if the model falls back to the template. Add a route case by dropping a quote JSON into `evals/fixtures/`, or an insight case into `evals/insight-fixtures/`.

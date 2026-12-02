@@ -2,7 +2,7 @@
 
 All endpoints live under `/api`. Schemas are in `packages/schemas`; `endpoints.ts` is the source of truth and this page summarizes it. Use `@tidemind/sdk` rather than calling endpoints by hand: it validates every response.
 
-Every endpoint accepts `?network=testnet|mainnet` (default `testnet`).
+Every endpoint accepts `?network=testnet|mainnet` (default `mainnet`). With `TIDEMIND_DATA_SOURCE=live`, mainnet market endpoints serve live Horizon data and testnet serves fixtures, because testnet has no real markets.
 
 ## Envelope
 
@@ -14,7 +14,9 @@ Every endpoint accepts `?network=testnet|mainnet` (default `testnet`).
 { "ok": false, "error": { "code": "VALIDATION_FAILED", "message": "Invalid request body", "requestId": "...", "details": [{ "path": "to", "message": "From and to assets must differ" }] } }
 ```
 
-`meta.source` is `fixture` for synthetic data. The UI shows a "Mock data" badge whenever it is not `live`.
+`meta.source` is `live` for real Stellar data and `fixture` for synthetic data. The UI shows a "Live data" badge or a "Mock data" badge accordingly.
+
+Fields that cannot be measured are `null`, never estimated: in live mode `volume24hUsd` is reported per pair (Horizon does not split volume by venue), so per-pool and per-venue volume are `null`. `depthTrend` holds the real samples collected so far (1 to 96 points) in live mode and 24 synthetic hourly points for fixtures.
 
 ## Error codes
 
@@ -27,7 +29,7 @@ Codes are stable. Clients branch on them, so they are never renamed; new codes a
 | `NOT_FOUND` | 404 | Unknown asset, pair or venue |
 | `METHOD_NOT_ALLOWED` | 405 | Wrong HTTP method |
 | `RATE_LIMITED` | 429 | Too many requests; `retryAfterSeconds` and a `Retry-After` header say when to retry |
-| `UPSTREAM_UNAVAILABLE` | 502 | A data source failed (live adapters, Phase 3) |
+| `UPSTREAM_UNAVAILABLE` | 502 | Live market data could not be loaded from Horizon at all. Partial failures instead mark the affected venue `degraded` |
 | `AI_UNAVAILABLE` | 503 | Reserved; AI failures normally return a template fallback instead |
 | `INTERNAL_ERROR` | 500 | Bug on our side, including output that failed the response schema |
 | `UNAUTHORIZED` | 401 | No valid admin session |
@@ -44,13 +46,13 @@ The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 | GET | `/api/health` | | Status, data source, AI provider order, cache kind |
 | GET | `/api/network` | `network` | Passphrase, Horizon and RPC URLs (null when not configured) |
 | GET | `/api/assets` | | Asset list |
-| GET | `/api/venues` | | Venues with status, adapter mode, pool count, TVL, volume |
+| GET | `/api/venues` | | Venues with status, adapter mode, pool count, TVL, volume, plus `planned`: venues known to Tidemind that this data source cannot serve yet |
 | GET | `/api/pools` | `venue?`, `kind?`, `q?`, `sort` (`tvlUsd`, `depthUsd2pct`, `spreadBps`, `volume24hUsd`, `feeBps`), `order` | Pools with depth, spread, fee |
 | GET | `/api/market/overview` | | Totals, health distribution, pair health, top gaps, recent alerts |
 | GET | `/api/market/depth` | `pair` (`base~quote`) | Cumulative depth curve and depth by venue |
 | POST | `/api/routes/quote` | `{ from, to, amount, maxHops?, slippageBps?, venues? }` | Ranked routes with legs, hops, fees, impact, warnings |
 | POST | `/api/ai/explain-route` | `{ quote, selectedRouteId }` | Explanation, provenance, inputs used. Rate limited per client |
-| GET | `/api/insights` | `severity?`, `kind?` | Detector findings with text and signals |
+| GET | `/api/insights` | `severity?`, `kind?` | Detector findings with signals. The six most severe get text from the insight-writer agent (`text.origin: "model"`); the rest, and any the model cannot write, keep template text |
 | POST | `/api/simulations` | Backtest config | Summary, series, venue share |
 | GET | `/api/quoting` | | Strategies, pairs, default strategy and limits |
 | POST | `/api/quoting/simulate` | `{ strategy, limits }` | Simulated position, quote ladder, limit usage, PnL series |

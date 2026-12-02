@@ -6,10 +6,12 @@ Complexity mix: 10 Trivial, 17 Medium, 3 High. 11 are marked good first issue.
 
 None of them involve signing, key handling or moving funds.
 
+The live SDEX and Classic pool adapters that drafts 1 and 2 originally described are now built, so those slots hold the next live-data tasks. Soroswap's API needs a key, so a Soroswap adapter is best proposed as an optional follow-up once Aquarius (draft 3) lands.
+
 | # | Title | Area | Complexity | Good first issue |
 | --- | --- | --- | --- | --- |
-| 1 | [Live SDEX orderbook adapter from Horizon (testnet)](01-live-sdex-orderbook-adapter-from-horizon-testnet.md) | venue adapter | High |  |
-| 2 | [Live Classic liquidity pool adapter from Horizon](02-live-classic-liquidity-pool-adapter-from-horizon.md) | venue adapter | Medium |  |
+| 1 | [Persist live depth samples and serve 24-hour trends](01-persist-live-depth-samples-and-serve-24h-trends.md) | database | Medium |  |
+| 2 | [Live Phoenix and Comet adapters over Stellar RPC](02-live-phoenix-and-comet-adapters-over-stellar-rpc.md) | venue adapter | High |  |
 | 3 | [Aquarius pool adapter from the Aquarius backend API](03-aquarius-pool-adapter-from-the-aquarius-backend-api.md) | venue adapter | High |  |
 | 4 | [Concentrated liquidity pool model](04-concentrated-liquidity-pool-model.md) | pricing | High |  |
 | 5 | [Candlestick chart component](05-candlestick-chart-component.md) | charts | Medium |  |

@@ -36,11 +36,11 @@ Design consequence: Horizon is used only behind a `PriceSource` / `VenueAdapter`
 | One pool | `GET /liquidity_pools/{id}` | sub-paths for effects, trades, operations |
 | Paths | `GET /paths/strict-send`, `GET /paths/strict-receive` | `source_asset_*`, `source_amount`, and one of `destination_account` / `destination_assets` |
 | Trades | `GET /trades` | |
-| Candles | `GET /trade_aggregations` | resolution and time range params: **unconfirmed**, re-read before Phase 3 |
+| Candles and volume | `GET /trade_aggregations` | `base_asset_*`, `counter_asset_*`, `resolution` (ms: 60000, 300000, 900000, 3600000, 86400000, 604800000), `start_time`, `end_time`, `limit` (confirmed, see section 10) |
 
 Pool records include `id`, `fee_bp`, `type` (`constant_product`), `total_shares`, `total_trustlines` and `reserves`. Orderbook levels include `price`, `price_r` and `amount`.
 
-**Inconsistency to watch:** the orderbook page prose mentions `base_asset_*` / `counter_asset_*` while the schema uses `selling_*` / `buying_*`. Confirm against a live testnet call before writing the adapter.
+**Resolved:** the orderbook endpoint takes `selling_*` / `buying_*` (confirmed against live mainnet Horizon). The amount units differ from the docs; see section 10.
 
 Sources: https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-an-order-book , https://developers.stellar.org/docs/data/apis/horizon/api-reference/list-liquidity-pools , https://developers.stellar.org/docs/data/apis/horizon/api-reference/list-strict-send-payment-paths , https://developers.stellar.org/docs/data/apis/horizon/api-reference/aggregations/trade-aggregations
 
@@ -160,3 +160,34 @@ The repo pins Next.js 16.4.6. We read `node_modules/next/dist/docs` rather than 
 - Tailwind v4 runs through the `@tailwindcss/turbopack` loader configured in `turbopack.rules`.
 
 **Version note.** TypeScript 7.0.2 is the npm `latest`, but `typescript-eslint` 8.74 (used by `eslint-config-next`) supports only `>=4.8.4 <6.1.0`. The repo pins TypeScript 6.0.3 until typescript-eslint supports 7.
+
+## 10. Live data verification (2026-12-02)
+
+Before turning on live market data we checked every fact against live Horizon instead of relying on docs alone.
+
+**Which mainnet Horizon.** `https://horizon.stellar.org` answers (Horizon 30.0.1), but Stellar's docs do not list it as a supported mainnet endpoint; they say SDF runs Horizon for testnet and futurenet, and list third-party providers for mainnet "for development, testing, and production". The default is LOBSTR's public Horizon from that list, `https://horizon.stellar.lobstr.co`, configurable through `STELLAR_MAINNET_HORIZON_URL`. It returned the same ledger and order books as `horizon.stellar.org`. It rejects Python's default `Python-urllib` User-Agent with 403 but accepts Node's fetch; the client sends `tidemind (+repo URL)`, which identifies the project and never the user.
+Source: https://developers.stellar.org/docs/data/apis/horizon/providers
+
+**Assets and issuers.** For each code we listed every issuer with `/assets?asset_code=`, took the one with by far the most holders, and confirmed it through the issuer account's `home_domain`:
+
+| Asset | Issuer | Holders | Confirmed by |
+| --- | --- | --- | --- |
+| USDC | `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` | 2.6M | home_domain circle.com |
+| EURC | `GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2` | 57k | home_domain circle.com |
+| AQUA | `GBNZILSTVQZ4R7IKQDGHYGY2QXL5QOFJYQMXPKWRRM5PAV7Y4M67AQUA` | 192k | home_domain aqua.network |
+| ARST | `GCSAZVWXZKWS4XS223M5F54H2B6XPIIXZZGP7KEAIU6YSL5HDRGCI3DG` | 329k | issuer stellar.toml at pubnet-sep.latamex.com |
+| NGNC | `GASBV6W7GGED66MXEVC7YZHTWWYMSVYEY35USF2HJZBLABLYIFQGXZY6` | 6.5k | issuer stellar.toml at ngnc.online |
+
+BLND's leading issuer has no home domain and its liquidity is mostly on Soroban, so it is not tracked live.
+
+**Order book amounts.** The docs' Order Book object page says both bid and ask `amount` are in the counter asset. Comparing mirrored books (XLM/USDC against USDC/XLM) shows otherwise: each amount is in the asset the offer sells, so **asks are in the base asset and bids are in the counter asset**. Price is counter per base on both sides, as documented. The SDEX adapter converts bids to base units (amount divided by price).
+Source: https://developers.stellar.org/docs/data/apis/horizon/api-reference/aggregations/order-books/object.md
+
+**Liquidity pools.** `/liquidity_pools?reserves=A,B` returns reserves in Horizon's own asset order, so reserves are matched by asset string, never by position. All tracked pairs have one constant-product pool with `fee_bp` 30.
+
+**Trade aggregations.** Parameters confirmed (table in section 2). Volumes cover all trades on the pair, SDEX and Classic pools together, so volume is reported per pair and per-pool volume is `null`. On the day of the check, XLM/USDC traded about $1.0M across 56,138 trades in 24 hours.
+
+**Testnet has no market.** On testnet, the most-held USDC had 800 holders and its XLM/USDC book had 0 bids and 6 asks. Testnet therefore keeps the labelled fixtures; live data is mainnet only.
+
+**What the live data shows.** The first live snapshot confirmed Tidemind's premise: XLM/USDC had a 7.9 bps spread and about $282k within 2% of mid, while USDC/NGNC had 2 bids, a spread near 13,800 bps and almost no depth within 2%, and USDC/ARST was priced about 19,000 bps apart between the SDEX and its Classic pool.
+
