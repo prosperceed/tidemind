@@ -9,7 +9,7 @@ const PASSPHRASES = {
 
 export const GET = defineHandler("network", async ({ query }) => {
   const env = getServerEnv();
-  const { source } = getMarketContext();
+  const { source } = getMarketContext(query.network);
   const testnet = query.network === "testnet";
   return {
     source,

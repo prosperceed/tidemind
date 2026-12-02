@@ -10,7 +10,7 @@ export type PoolMetrics = {
   midPrice: number;
   depthUsd2pct: number;
   spreadBps: number;
-  volume24hUsd: number;
+  volume24hUsd: number | null;
   staleMinutes: number;
 };
 
@@ -28,7 +28,7 @@ export function computePoolMetrics(snapshot: MarketSnapshot, pool: PoolState): P
     midPrice: poolMidPrice(pool),
     depthUsd2pct: poolDepthUsd(pool, usd),
     spreadBps: poolSpreadBps(pool),
-    volume24hUsd: syntheticVolume(pool),
+    volume24hUsd: snapshot.adapters.get(pool.venueId)?.mode === "fixture" ? syntheticVolume(pool) : null,
     staleMinutes: Math.max(0, Math.round((snapshot.now.getTime() - pool.updatedAt.getTime()) / 60_000)),
   };
 }
@@ -50,7 +50,7 @@ export function toPoolSummary(metrics: PoolMetrics): PoolSummary {
     tvlUsd: round(pool.tvlUsd, 0),
     depthUsd2pct: round(metrics.depthUsd2pct, 0),
     spreadBps: round(metrics.spreadBps, 1),
-    volume24hUsd: round(metrics.volume24hUsd, 0),
+    volume24hUsd: metrics.volume24hUsd === null ? null : round(metrics.volume24hUsd, 0),
     updatedAt: pool.updatedAt.toISOString(),
   };
 }

@@ -1,0 +1,144 @@
+{
+ "_embedded": {
+  "records": [
+   {
+    "timestamp": "1796166000000",
+    "base_volume": "244099.8305815",
+    "counter_volume": "30160.6204819",
+    "trade_count": "1059"
+   },
+   {
+    "timestamp": "1796169600000",
+    "base_volume": "212882.2339942",
+    "counter_volume": "26218.9898765",
+    "trade_count": "2278"
+   },
+   {
+    "timestamp": "1796173200000",
+    "base_volume": "173939.9960617",
+    "counter_volume": "21368.4401402",
+    "trade_count": "2247"
+   },
+   {
+    "timestamp": "1796176800000",
+    "base_volume": "309612.5545520",
+    "counter_volume": "38104.4164996",
+    "trade_count": "915"
+   },
+   {
+    "timestamp": "1796180400000",
+    "base_volume": "60170.0184951",
+    "counter_volume": "7404.8366594",
+    "trade_count": "1086"
+   },
+   {
+    "timestamp": "1796184000000",
+    "base_volume": "98515.3131558",
+    "counter_volume": "12200.1790837",
+    "trade_count": "3208"
+   },
+   {
+    "timestamp": "1796187600000",
+    "base_volume": "34794.3483921",
+    "counter_volume": "4300.3428262",
+    "trade_count": "462"
+   },
+   {
+    "timestamp": "1796191200000",
+    "base_volume": "107194.1746101",
+    "counter_volume": "13243.4483545",
+    "trade_count": "647"
+   },
+   {
+    "timestamp": "1796194800000",
+    "base_volume": "89968.1542911",
+    "counter_volume": "11088.0666782",
+    "trade_count": "1241"
+   },
+   {
+    "timestamp": "1796198400000",
+    "base_volume": "455653.1667194",
+    "counter_volume": "56343.1940273",
+    "trade_count": "2074"
+   },
+   {
+    "timestamp": "1796202000000",
+    "base_volume": "168964.1415055",
+    "counter_volume": "20794.0544929",
+    "trade_count": "1294"
+   },
+   {
+    "timestamp": "1796205600000",
+    "base_volume": "66372.9527621",
+    "counter_volume": "8158.9263296",
+    "trade_count": "1027"
+   },
+   {
+    "timestamp": "1796209200000",
+    "base_volume": "159169.6569544",
+    "counter_volume": "19620.8241944",
+    "trade_count": "1202"
+   },
+   {
+    "timestamp": "1796212800000",
+    "base_volume": "117511.8077151",
+    "counter_volume": "14507.6793309",
+    "trade_count": "830"
+   },
+   {
+    "timestamp": "1796216400000",
+    "base_volume": "253614.6702041",
+    "counter_volume": "31225.6209326",
+    "trade_count": "839"
+   },
+   {
+    "timestamp": "1796220000000",
+    "base_volume": "794542.9364809",
+    "counter_volume": "97566.5082279",
+    "trade_count": "2162"
+   },
+   {
+    "timestamp": "1796223600000",
+    "base_volume": "378983.8839377",
+    "counter_volume": "46334.2120930",
+    "trade_count": "1717"
+   },
+   {
+    "timestamp": "1796227200000",
+    "base_volume": "439671.4896836",
+    "counter_volume": "53987.2196196",
+    "trade_count": "855"
+   },
+   {
+    "timestamp": "1796230800000",
+    "base_volume": "133179.3067492",
+    "counter_volume": "16339.2036510",
+    "trade_count": "632"
+   },
+   {
+    "timestamp": "1796234400000",
+    "base_volume": "408605.0910135",
+    "counter_volume": "49820.5627468",
+    "trade_count": "1416"
+   },
+   {
+    "timestamp": "1796238000000",
+    "base_volume": "207130.0172520",
+    "counter_volume": "25428.5956320",
+    "trade_count": "714"
+   },
+   {
+    "timestamp": "1796241600000",
+    "base_volume": "85919.4774669",
+    "counter_volume": "10537.9511272",
+    "trade_count": "746"
+   },
+   {
+    "timestamp": "1796245200000",
+    "base_volume": "223540.6701658",
+    "counter_volume": "27224.0677797",
+    "trade_count": "2251"
+   }
+  ]
+ }
+}

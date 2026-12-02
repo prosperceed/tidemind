@@ -1,0 +1,22 @@
+{
+ "_embedded": {
+  "records": [
+   {
+    "id": "8bccb46619ad04b79b18fe8f349432d3a10e8317fd315b00d5dbcafc64c3975b",
+    "fee_bp": 30,
+    "type": "constant_product",
+    "reserves": [
+     {
+      "asset": "NGNC:GASBV6W7GGED66MXEVC7YZHTWWYMSVYEY35USF2HJZBLABLYIFQGXZY6",
+      "amount": "33137.5751090"
+     },
+     {
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "amount": "22.6151176"
+     }
+    ],
+    "last_modified_time": "2026-12-02T21:46:27Z"
+   }
+  ]
+ }
+}

@@ -27,8 +27,17 @@ describe("server env", () => {
     resetServerEnvForTests();
     const env = getServerEnv();
     expect(env.GROQ_API_KEY).toBeUndefined();
+    expect(env.DATABASE_URL).toBeUndefined();
     expect(env.STELLAR_MAINNET_RPC_URL).toBeUndefined();
-    expect(env.TIDEMIND_DATA_SOURCE).toBe("fixture");
+    expect(env.TIDEMIND_DATA_SOURCE).toBe("live");
+    expect(env.STELLAR_MAINNET_HORIZON_URL).toMatch(/^https:\/\//);
+  });
+
+  it("refuses live mode without a mainnet Horizon URL", () => {
+    vi.stubEnv("TIDEMIND_DATA_SOURCE", "live");
+    vi.stubEnv("STELLAR_MAINNET_HORIZON_URL", "");
+    resetServerEnvForTests();
+    expect(() => getServerEnv()).toThrow(/STELLAR_MAINNET_HORIZON_URL/);
   });
 
   it("lists every problem when the env is invalid", () => {

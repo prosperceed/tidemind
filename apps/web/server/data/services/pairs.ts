@@ -1,4 +1,5 @@
 import { splitPairId, type PairHealth, type PairHealthStatus } from "@tidemind/schemas";
+import { depthHistory } from "../live/depth-history";
 import { round, seededRandom } from "../random";
 import type { MarketSnapshot } from "../snapshot";
 import { allPoolMetrics, type PoolMetrics } from "./pool-metrics";
@@ -51,7 +52,18 @@ function depthTrend(pairId: string, current: number): number[] {
   return points;
 }
 
-export function toPairHealth(group: PairGroup): PairHealth {
+/** Fixture trend: a seeded walk ending at today's depth. Never used for live data. */
+function syntheticTrend(pairId: string, depth: number): number[] {
+  return depthTrend(pairId, depth);
+}
+
+/** Live trend: the real samples collected so far, recording the current one first. */
+function liveTrend(pairId: string, depth: number, now: number): number[] {
+  depthHistory.record(pairId, depth, now);
+  return depthHistory.series(pairId).map((sample) => round(sample.depthUsd, 0));
+}
+
+export function toPairHealth(group: PairGroup, snapshot: MarketSnapshot): PairHealth {
   const { base, quote } = splitPairId(group.pairId);
   const depth = group.metrics.reduce((sum, entry) => sum + entry.depthUsd2pct, 0);
   const spread = Math.min(...group.metrics.map((entry) => entry.spreadBps));
@@ -72,15 +84,25 @@ export function toPairHealth(group: PairGroup): PairHealth {
       .map(([venueId, depthUsd]) => ({ venueId, depthUsd: round(depthUsd, 0) }))
       .sort((a, b) => b.depthUsd - a.depthUsd),
     spreadBps: round(spread, 1),
-    volume24hUsd: round(group.metrics.reduce((sum, entry) => sum + entry.volume24hUsd, 0), 0),
+    volume24hUsd: pairVolume(group, snapshot),
     healthScore: score,
     status: healthStatus(score),
-    depthTrend: depthTrend(group.pairId, depth),
+    depthTrend:
+      snapshot.context.source === "live" ? liveTrend(group.pairId, depth, snapshot.now.getTime()) : syntheticTrend(group.pairId, depth),
   };
+}
+
+function pairVolume(group: PairGroup, snapshot: MarketSnapshot): number | null {
+  if (snapshot.pairVolumes) {
+    const volume = snapshot.pairVolumes.get(group.pairId);
+    return volume === undefined ? null : round(volume, 0);
+  }
+  if (group.metrics.some((entry) => entry.volume24hUsd === null)) return null;
+  return round(group.metrics.reduce((sum, entry) => sum + (entry.volume24hUsd ?? 0), 0), 0);
 }
 
 export function listPairHealth(snapshot: MarketSnapshot): PairHealth[] {
   return groupByPair(allPoolMetrics(snapshot))
-    .map(toPairHealth)
+    .map((group) => toPairHealth(group, snapshot))
     .sort((a, b) => b.depthUsd2pct - a.depthUsd2pct);
 }

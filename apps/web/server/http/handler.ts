@@ -106,7 +106,7 @@ export function defineHandler<N extends EndpointName>(
       }
 
       const params = Object.fromEntries(new URL(request.url).searchParams);
-      const network = parseWith(NetworkSchema.default("testnet"), params.network, "network");
+      const network = parseWith(NetworkSchema.default("mainnet"), params.network, "network");
       const query = ("query" in endpoint ? parseWith(endpoint.query, params, "query parameters") : undefined) as ParsedQuery<N>;
       const body = ("body" in endpoint ? parseWith(endpoint.body, await readJson(request), "request body") : undefined) as ParsedBody<N>;
 

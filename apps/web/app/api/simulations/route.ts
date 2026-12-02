@@ -3,8 +3,8 @@ import { ApiFailure } from "@/server/http/errors";
 import { currentSnapshot } from "@/server/market";
 import { runBacktest } from "@/server/data/services/simulator";
 
-export const POST = defineHandler("runBacktest", async ({ body, signal }) => {
-  const snapshot = await currentSnapshot(signal);
+export const POST = defineHandler("runBacktest", async ({ body, network, signal }) => {
+  const snapshot = await currentSnapshot(network, signal);
   if (!snapshot.adapters.has(body.baselineVenueId)) {
     throw new ApiFailure("NOT_FOUND", `Unknown baseline venue: ${body.baselineVenueId}`);
   }

@@ -7,7 +7,7 @@ import { getAdminStore } from "@/server/admin/registry";
 import { getAiSettings } from "@/server/admin/runtime";
 import { getMarketContext } from "@/server/data/registry";
 
-export const POST = defineHandler("explainRoute", async ({ request, body, signal }) => {
+export const POST = defineHandler("explainRoute", async ({ request, body, network, signal }) => {
   const settings = await getAiSettings();
   const decision = aiRateLimit(request, settings.rateLimitPerMinute);
   if (!decision.allowed) {
@@ -32,5 +32,5 @@ export const POST = defineHandler("explainRoute", async ({ request, body, signal
     )
     .catch((error: unknown) => console.error("[ai] could not record request", error instanceof Error ? error.message : ""));
 
-  return { source: getMarketContext().source, data: result };
+  return { source: getMarketContext(network).source, data: result };
 });

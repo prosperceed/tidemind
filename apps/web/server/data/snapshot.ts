@@ -8,6 +8,8 @@ export type MarketSnapshot = {
   adapters: Map<string, VenueAdapter>;
   statuses: Map<string, VenueStatus>;
   usd: Map<AssetId, number>;
+  /** USD volume per pair id when the source provides it; null for fixtures. */
+  pairVolumes: Map<string, number> | null;
 };
 
 /**
@@ -30,10 +32,13 @@ export async function loadSnapshot(
     }),
   );
 
-  const usd = await context.prices.getUsdPrices(
-    context.assets.map((asset) => asset.id),
-    ctx,
-  );
+  const [usd, pairVolumes] = await Promise.all([
+    context.prices.getUsdPrices(
+      context.assets.map((asset) => asset.id),
+      ctx,
+    ),
+    context.volumes ? context.volumes.getPairVolumesUsd(ctx).catch(() => null) : Promise.resolve(null),
+  ]);
 
   return {
     now,
@@ -42,6 +47,7 @@ export async function loadSnapshot(
     adapters: new Map(results.map((result) => [result.adapter.venue.id, result.adapter])),
     statuses: new Map(results.map((result) => [result.adapter.venue.id, result.status])),
     usd,
+    pairVolumes,
   };
 }
 

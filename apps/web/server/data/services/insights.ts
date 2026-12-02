@@ -5,6 +5,8 @@ import { DETECTOR_VERSION, THRESHOLDS, detectedAt, findingId, runDetectors, type
 import { listPairHealth } from "./pairs";
 
 const REFRESH_MINUTES = 30;
+/** Live depth trends need at least an hour of 5-minute samples before they mean anything. */
+const MIN_LIVE_SAMPLES = 12;
 
 function usd(value: number): string {
   return `$${Math.round(value).toLocaleString("en-US")}`;
@@ -50,6 +52,7 @@ function describe(finding: Finding, pair: string): { title: string; body: string
 }
 
 export function listInsights(snapshot: MarketSnapshot, query: InsightsQuery): InsightList {
+  const live = snapshot.context.source === "live";
   const pairs = listPairHealth(snapshot);
   const pair = (pairId: string) => {
     const { base, quote } = splitPairId(pairId);
@@ -74,11 +77,13 @@ export function listInsights(snapshot: MarketSnapshot, query: InsightsQuery): In
       ],
       detector: { id: finding.kind, version: DETECTOR_VERSION },
       text: { origin: "template", provider: "template", promptVersion: null },
-      detectedAt: detectedAt(finding, snapshot.now),
+      detectedAt: detectedAt(finding, snapshot.now, live),
     };
   });
 
+  const window = (samples: number) => (live ? `${Math.round(((samples - 1) * 5) / 60)} hours` : "24 hours");
   const forecasts: Insight[] = pairs.flatMap((health) => {
+    if (live && health.depthTrend.length < MIN_LIVE_SAMPLES) return [];
     const first = health.depthTrend[0] ?? 0;
     const last = health.depthTrend.at(-1) ?? 0;
     if (first <= 0) return [];
@@ -91,16 +96,16 @@ export function listInsights(snapshot: MarketSnapshot, query: InsightsQuery): In
         severity: change < -0.35 ? ("high" as const) : ("medium" as const),
         pairId: health.pairId,
         venueIds: health.depthByVenue.map((venue) => venue.venueId),
-        title: `${pair(health.pairId)} depth fell ${Math.abs(round(change * 100, 0))}% over 24 hours`,
+        title: `${pair(health.pairId)} depth fell ${Math.abs(round(change * 100, 0))}% over ${window(health.depthTrend.length)}`,
         body: `Depth within 2% went from ${usd(first)} to ${usd(last)}. If the trend holds, routes on this pair will see higher impact over the next day. This is a trend extrapolation, not a prediction of any venue's behavior.`,
         signals: [
-          { label: "Depth 24h ago", value: usd(first) },
+          { label: `Depth ${window(health.depthTrend.length)} ago`, value: usd(first) },
           { label: "Depth now", value: usd(last) },
           { label: "Change", value: `${round(change * 100, 1)}%` },
         ],
         detector: { id: "depth-trend", version: DETECTOR_VERSION },
         text: { origin: "template" as const, provider: "template", promptVersion: null },
-        detectedAt: new Date(snapshot.now.getTime() - 12 * 60_000).toISOString(),
+        detectedAt: new Date(snapshot.now.getTime() - (live ? 0 : 12 * 60_000)).toISOString(),
       },
     ];
   });

@@ -63,9 +63,19 @@ export interface PriceSource {
   getUsdPrices(assetIds: readonly AssetId[], ctx: AdapterContext): Promise<Map<AssetId, number>>;
 }
 
+/** 24-hour USD volume per pair id. Optional: fixture data synthesizes per-pool volume instead. */
+export interface VolumeSource {
+  readonly id: string;
+  getPairVolumesUsd(ctx: AdapterContext): Promise<Map<string, number>>;
+}
+
 export type MarketContext = {
   source: DataSource;
+  /** Static asset metadata. Live contexts carry referencePriceUsd 0; real prices come from `prices`. */
   assets: readonly Asset[];
   adapters: readonly VenueAdapter[];
   prices: PriceSource;
+  volumes: VolumeSource | null;
+  /** Venues known to Tidemind that this context cannot serve yet, shown as contributor opportunities. */
+  plannedVenues: readonly string[];
 };

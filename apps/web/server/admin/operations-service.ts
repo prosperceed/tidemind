@@ -9,8 +9,11 @@ import { audit, toAuditEntry } from "./audit";
 import { getAiSettings, getVenueOverrides, invalidateRuntimeCaches, saveAiSettings, statusOverrides } from "./runtime";
 import type { AdminContext } from "./session";
 
+/** Admin views read the primary network: mainnet, which is live when TIDEMIND_DATA_SOURCE=live. */
+const ADMIN_NETWORK = "mainnet" as const;
+
 export async function listAdminVenues(signal?: AbortSignal): Promise<AdminVenue[]> {
-  const context = getMarketContext();
+  const context = getMarketContext(ADMIN_NETWORK);
   const now = new Date();
   const overrides = await getVenueOverrides();
   const [adapterView, effectiveView] = await Promise.all([
@@ -36,7 +39,7 @@ export async function listAdminVenues(signal?: AbortSignal): Promise<AdminVenue[
 }
 
 export async function setVenueOverride(context: AdminContext, input: VenueOverrideRequest, signal?: AbortSignal): Promise<AdminVenue[]> {
-  if (!getMarketContext().adapters.some((adapter) => adapter.venue.id === input.venueId)) {
+  if (!getMarketContext(ADMIN_NETWORK).adapters.some((adapter) => adapter.venue.id === input.venueId)) {
     throw new ApiFailure("NOT_FOUND", `Unknown venue: ${input.venueId}`);
   }
   if (input.status === null) {

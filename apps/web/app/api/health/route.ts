@@ -2,9 +2,9 @@ import { defineHandler } from "@/server/http/handler";
 import { getAiRuntime } from "@/server/ai";
 import { getMarketContext } from "@/server/data/registry";
 
-export const GET = defineHandler("health", async () => {
+export const GET = defineHandler("health", async ({ network }) => {
   const ai = getAiRuntime();
-  const { source } = getMarketContext();
+  const { source } = getMarketContext(network);
   return {
     source,
     data: {

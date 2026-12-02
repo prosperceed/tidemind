@@ -7,7 +7,8 @@ const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 const ServerEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    TIDEMIND_DATA_SOURCE: z.enum(["fixture"]).default("fixture"),
+    /** "live" reads Stellar mainnet through STELLAR_MAINNET_HORIZON_URL; "fixture" runs fully offline. */
+    TIDEMIND_DATA_SOURCE: z.enum(["fixture", "live"]).default("fixture"),
     STELLAR_TESTNET_HORIZON_URL: z.preprocess(emptyToUndefined, z.url().default("https://horizon-testnet.stellar.org")),
     STELLAR_TESTNET_RPC_URL: z.preprocess(emptyToUndefined, z.url().default("https://soroban-testnet.stellar.org")),
     STELLAR_MAINNET_HORIZON_URL: z.preprocess(emptyToUndefined, z.url().optional()),
@@ -22,6 +23,9 @@ const ServerEnvSchema = z
   .superRefine((env, ctx) => {
     if (env.ADMIN_STORE === "memory" && env.NODE_ENV === "production") {
       ctx.addIssue({ code: "custom", path: ["ADMIN_STORE"], message: "ADMIN_STORE=memory is for local development and is refused in production" });
+    }
+    if (env.TIDEMIND_DATA_SOURCE === "live" && !env.STELLAR_MAINNET_HORIZON_URL) {
+      ctx.addIssue({ code: "custom", path: ["STELLAR_MAINNET_HORIZON_URL"], message: "TIDEMIND_DATA_SOURCE=live needs a mainnet Horizon URL" });
     }
     if (env.ADMIN_STORE === "postgres" && !env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["ADMIN_STORE"], message: "ADMIN_STORE=postgres needs DATABASE_URL" });

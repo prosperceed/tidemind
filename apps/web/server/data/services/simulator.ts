@@ -91,8 +91,11 @@ export function runBacktest(snapshot: MarketSnapshot, config: BacktestConfig): B
     id: `bt-${seed.toString(36)}`,
     config,
     dataset: {
-      source: "fixture",
-      description: "Fixture pools replayed with a seeded depth path. Not historical ledger data.",
+      source: snapshot.context.source === "live" ? "synthetic" : "fixture",
+      description:
+        snapshot.context.source === "live"
+          ? "Current live pools replayed along a seeded depth path. Not historical ledger data."
+          : "Fixture pools replayed with a seeded depth path. Not historical ledger data.",
       periodStart: start.toISOString(),
       periodEnd: end.toISOString(),
     },

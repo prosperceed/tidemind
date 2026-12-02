@@ -8,6 +8,7 @@ import type {
   VenueList,
 } from "@tidemind/schemas";
 import { splitPairId } from "@tidemind/schemas";
+import { VENUE_INFO } from "@tidemind/fixtures";
 import { poolDepthSides } from "../pricing/pool";
 import { round } from "../random";
 import { assetCode, usdPrice, type MarketSnapshot } from "../snapshot";
@@ -29,10 +30,16 @@ export function listVenues(snapshot: MarketSnapshot): VenueList {
       adapter: { id: adapter.id, mode: adapter.mode },
       poolCount: pools.length,
       tvlUsd: round(pools.reduce((sum, entry) => sum + entry.pool.tvlUsd, 0), 0),
-      volume24hUsd: round(pools.reduce((sum, entry) => sum + entry.volume24hUsd, 0), 0),
+      volume24hUsd: pools.some((entry) => entry.volume24hUsd === null)
+        ? null
+        : round(pools.reduce((sum, entry) => sum + (entry.volume24hUsd ?? 0), 0), 0),
     };
   });
-  return { items };
+  const planned = snapshot.context.plannedVenues.flatMap((id) => {
+    const info = VENUE_INFO[id as keyof typeof VENUE_INFO];
+    return info ? [{ id: info.id, name: info.name, docsUrl: info.docsUrl }] : [];
+  });
+  return { items, planned };
 }
 
 export function listPools(snapshot: MarketSnapshot, query: PoolsQuery): PoolList {
@@ -50,7 +57,8 @@ export function listPools(snapshot: MarketSnapshot, query: PoolsQuery): PoolList
     .map(toPoolSummary);
 
   const direction = query.order === "asc" ? 1 : -1;
-  filtered.sort((a, b) => (a[query.sort] - b[query.sort]) * direction || a.id.localeCompare(b.id));
+  const value = (pool: (typeof filtered)[number]) => pool[query.sort] ?? Number.NEGATIVE_INFINITY;
+  filtered.sort((a, b) => (value(a) - value(b)) * direction || a.id.localeCompare(b.id));
   return { items: filtered, total: filtered.length };
 }
 
@@ -84,7 +92,7 @@ export function getOverview(snapshot: MarketSnapshot): MarketOverview {
       title: `${snapshot.adapters.get(venueId)?.venue.name ?? venueId} adapter is ${status}`,
       pairId: null,
       venueId,
-      detectedAt: new Date(snapshot.now.getTime() - 18 * 60_000).toISOString(),
+      detectedAt: new Date(snapshot.now.getTime() - (snapshot.context.source === "live" ? 0 : 18 * 60_000)).toISOString(),
     }));
 
   const gapAlerts: Alert[] = findings.slice(0, 6).map((finding) => ({
@@ -94,7 +102,7 @@ export function getOverview(snapshot: MarketSnapshot): MarketOverview {
     title: alertTitle(finding, snapshot),
     pairId: finding.pairId,
     venueId: finding.venueIds.length === 1 ? (finding.venueIds[0] ?? null) : null,
-    detectedAt: detectedAt(finding, snapshot.now),
+    detectedAt: detectedAt(finding, snapshot.now, snapshot.context.source === "live"),
   }));
 
   return {
@@ -111,7 +119,7 @@ export function getOverview(snapshot: MarketSnapshot): MarketOverview {
       critical: pairs.filter((pair) => pair.status === "critical").length,
     },
     pairs,
-    topGaps: findings.slice(0, 5).map((finding) => toLiquidityGap(finding, snapshot.now)),
+    topGaps: findings.slice(0, 5).map((finding) => toLiquidityGap(finding, snapshot.now, snapshot.context.source === "live")),
     recentAlerts: [...venueAlerts, ...gapAlerts]
       .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt))
       .slice(0, 8),

@@ -1,0 +1,22 @@
+{
+ "_embedded": {
+  "records": [
+   {
+    "id": "a468d41d8e9b8f3c7209651608b74b7db7ac9952dcae0cdf24871d1d9c7b0088",
+    "fee_bp": 30,
+    "type": "constant_product",
+    "reserves": [
+     {
+      "asset": "native",
+      "amount": "8405059.3791784"
+     },
+     {
+      "asset": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "amount": "1025932.6930510"
+     }
+    ],
+    "last_modified_time": "2026-12-02T22:23:02Z"
+   }
+  ]
+ }
+}

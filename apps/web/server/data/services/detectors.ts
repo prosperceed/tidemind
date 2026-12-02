@@ -92,19 +92,23 @@ export function findingId(finding: Finding): string {
   return `${finding.kind}-${finding.pairId.replace("~", "-")}`;
 }
 
-/** Fixture detection time: a stable offset within the last few hours. */
-export function detectedAt(finding: Finding, now: Date): string {
+/**
+ * Detection time. Live findings are detected now; fixture findings get a
+ * stable offset within the last few hours so screenshots stay deterministic.
+ */
+export function detectedAt(finding: Finding, now: Date, live = false): string {
+  if (live) return now.toISOString();
   const minutesAgo = Math.floor(seededRandom(findingId(finding))() * 240) + 3;
   return new Date(now.getTime() - minutesAgo * 60_000).toISOString();
 }
 
-export function toLiquidityGap(finding: Finding, now: Date): LiquidityGap {
+export function toLiquidityGap(finding: Finding, now: Date, live = false): LiquidityGap {
   return {
     id: findingId(finding),
     pairId: finding.pairId,
     kind: finding.kind,
     severity: finding.severity,
     metric: finding.metric,
-    detectedAt: detectedAt(finding, now),
+    detectedAt: detectedAt(finding, now, live),
   };
 }
