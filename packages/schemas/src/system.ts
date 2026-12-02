@@ -2,7 +2,7 @@ import { z } from "zod";
 import { DataSourceSchema, IsoDateTimeSchema, NetworkSchema } from "./common";
 
 export const NetworkQuerySchema = z.object({
-  network: NetworkSchema.default("testnet"),
+  network: NetworkSchema.default("mainnet"),
 });
 export type NetworkQuery = z.infer<typeof NetworkQuerySchema>;
 

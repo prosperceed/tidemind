@@ -36,11 +36,23 @@ export const VenueSchema = z.object({
   }),
   poolCount: z.number().int().nonnegative(),
   tvlUsd: z.number().nonnegative(),
-  volume24hUsd: z.number().nonnegative(),
+  /** Null when the data source cannot attribute volume to this venue. */
+  volume24hUsd: z.number().nonnegative().nullable(),
 });
 export type Venue = z.infer<typeof VenueSchema>;
 
-export const VenueListSchema = z.object({ items: z.array(VenueSchema) });
+export const PlannedVenueSchema = z.object({
+  id: VenueIdSchema,
+  name: z.string().min(1).max(60),
+  docsUrl: z.url(),
+});
+export type PlannedVenue = z.infer<typeof PlannedVenueSchema>;
+
+export const VenueListSchema = z.object({
+  items: z.array(VenueSchema),
+  /** Venues this data source cannot serve yet. Their adapters are open contributor issues. */
+  planned: z.array(PlannedVenueSchema).default([]),
+});
 export type VenueList = z.infer<typeof VenueListSchema>;
 
 export const PoolSummarySchema = z.object({
@@ -54,7 +66,8 @@ export const PoolSummarySchema = z.object({
   tvlUsd: z.number().nonnegative(),
   depthUsd2pct: z.number().nonnegative(),
   spreadBps: z.number().nonnegative(),
-  volume24hUsd: z.number().nonnegative(),
+  /** Null when volume is only known per pair, not per pool. */
+  volume24hUsd: z.number().nonnegative().nullable(),
   updatedAt: IsoDateTimeSchema,
 });
 export type PoolSummary = z.infer<typeof PoolSummarySchema>;

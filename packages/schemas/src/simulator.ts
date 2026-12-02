@@ -38,7 +38,8 @@ export const BacktestResultSchema = z.object({
   id: SlugSchema,
   config: BacktestConfigSchema,
   dataset: z.object({
-    source: z.enum(["fixture", "ledger-replay"]),
+    /** fixture: synthetic pools; synthetic: live pools along a synthetic depth path; ledger-replay: history. */
+    source: z.enum(["fixture", "synthetic", "ledger-replay"]),
     description: z.string().min(1).max(200),
     periodStart: IsoDateTimeSchema,
     periodEnd: IsoDateTimeSchema,

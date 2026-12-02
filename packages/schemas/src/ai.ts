@@ -97,3 +97,20 @@ export const RouteExplainerInputSchema = z.object({
   ),
 });
 export type RouteExplainerInput = z.infer<typeof RouteExplainerInputSchema>;
+
+/** Shape the model must return for one insight. Closed, so strict structured output works. */
+export const InsightTextSchema = z.strictObject({
+  title: z.string().min(10).max(120),
+  body: z.string().min(40).max(520),
+});
+export type InsightText = z.infer<typeof InsightTextSchema>;
+
+/** Public market facts about one detector finding. No wallet, user or account data. */
+export const InsightWriterInputSchema = z.object({
+  kind: z.enum(["liquidity-gap", "anomaly", "manipulation-risk", "depth-forecast"]),
+  severity: z.enum(["low", "medium", "high"]),
+  pair: z.string().min(3).max(30),
+  venues: z.array(z.string().min(1).max(40)).max(8),
+  signals: z.array(LabelValueSchema).min(1).max(8),
+});
+export type InsightWriterInput = z.infer<typeof InsightWriterInputSchema>;

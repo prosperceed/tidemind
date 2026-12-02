@@ -21,12 +21,16 @@ export const PairHealthSchema = z.object({
   depthUsd2pct: z.number().nonnegative(),
   depthByVenue: z.array(VenueDepthSchema),
   spreadBps: z.number().nonnegative(),
-  volume24hUsd: z.number().nonnegative(),
+  /** Null when no volume source is available for this pair. */
+  volume24hUsd: z.number().nonnegative().nullable(),
   /** 0 to 100. Deterministic score, see docs/architecture.md. */
   healthScore: z.number().min(0).max(100),
   status: PairHealthStatusSchema,
-  /** Depth samples for the last 24 hours, oldest first, in USD. */
-  depthTrend: z.array(z.number().nonnegative()).length(24),
+  /**
+   * Depth samples, oldest first, in USD. Fixtures provide 24 hourly points;
+   * live data provides the samples collected since the server started.
+   */
+  depthTrend: z.array(z.number().nonnegative()).min(1).max(96),
 });
 export type PairHealth = z.infer<typeof PairHealthSchema>;
 
