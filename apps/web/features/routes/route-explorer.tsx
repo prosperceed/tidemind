@@ -104,7 +104,7 @@ export function RouteExplorer() {
   const selected = data?.routes.find((route) => route.id === selectedId) ?? null;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)_380px]">
       <Panel title={t("routes.title")} actions={<DataSourceBadge source={assets.meta?.source} />} className="lg:sticky lg:top-20">
         <RouteForm
           values={form}

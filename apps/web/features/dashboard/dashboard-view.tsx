@@ -46,11 +46,11 @@ export function DashboardView() {
 
       <Totals data={data} />
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel title={t("dashboard.depthByPair")} description={t("dashboard.depthByPairHint")} className="xl:col-span-2" bodyClassName="p-0">
           <PairTable pairs={data.pairs} selected={selectedPair} onSelect={setSelected} />
         </Panel>
-        <div className="grid content-start gap-4">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-4">
           <HealthPanel data={data} />
           {selectedPair ? <PairDepthPanel pairId={selectedPair} /> : null}
         </div>
@@ -237,7 +237,7 @@ function DashboardSkeleton() {
           <Skeleton key={index} className="h-[74px] rounded-none" />
         ))}
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="surface rounded-lg p-4 xl:col-span-2">
           <SkeletonRows rows={9} />
         </div>

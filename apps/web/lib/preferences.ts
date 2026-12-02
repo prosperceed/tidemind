@@ -5,17 +5,18 @@ import { z } from "zod";
 import { NetworkSchema } from "@tidemind/schemas";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n";
 
-const STORAGE_KEY = "tidemind.preferences.v1";
+const STORAGE_KEY = "tidemind.preferences.v2";
 
 const PreferencesSchema = z.object({
-  network: NetworkSchema.catch("testnet"),
+  network: NetworkSchema.catch("mainnet"),
   locale: z.string().refine(isLocale).catch(defaultLocale),
   defaultSlippageBps: z.number().int().min(1).max(500).catch(50),
 });
 
 export type Preferences = { network: z.infer<typeof NetworkSchema>; locale: Locale; defaultSlippageBps: number };
 
-const DEFAULTS: Preferences = { network: "testnet", locale: defaultLocale, defaultSlippageBps: 50 };
+/** Mainnet by default: it is where real markets are, and Tidemind only reads public data. */
+const DEFAULTS: Preferences = { network: "mainnet", locale: defaultLocale, defaultSlippageBps: 50 };
 
 let current: Preferences = DEFAULTS;
 let loaded = false;

@@ -8,8 +8,9 @@ const compactUsd = new Intl.NumberFormat("en-US", {
 const fullUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const centsUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function formatUsd(value: number, mode: "compact" | "full" | "cents" = "compact"): string {
-  if (!Number.isFinite(value)) return "n/a";
+/** USD with a sensible precision. Null means "not tracked" and renders as n/a. */
+export function formatUsd(value: number | null, mode: "compact" | "full" | "cents" = "compact"): string {
+  if (value === null || !Number.isFinite(value)) return "n/a";
   if (mode === "full") return fullUsd.format(value);
   if (mode === "cents") return centsUsd.format(value);
   return Math.abs(value) < 1_000 ? fullUsd.format(value) : compactUsd.format(value);

@@ -15,6 +15,7 @@ import { useApiQuery } from "@/lib/api/use-api";
 import { locales, t, type Locale } from "@/lib/i18n";
 import { setPreferences, usePreferences } from "@/lib/preferences";
 import { connectWallet, disconnectWallet, useWallet, walletConnectorName } from "@/lib/wallet/store";
+import { WalletBalances } from "./wallet-balances";
 
 export function SettingsView() {
   return (
@@ -52,6 +53,17 @@ function NetworkPanel() {
               <Row label={t("settings.rpc")}>{info.data.rpcUrl ?? <span className="text-warning">{t("settings.notConfigured")}</span>}</Row>
               <Row label={t("settings.dataSource")}>{info.data.dataSource}</Row>
             </dl>
+            {info.data.network === "testnet" ? (
+              <p className="mt-3 flex gap-2 rounded-md border border-line-strong bg-ink-800 px-3 py-2 text-2xs leading-relaxed text-fg-muted">
+                <Info aria-hidden className="mt-0.5 size-3 shrink-0" />
+                {t("settings.testnetNotice")}
+              </p>
+            ) : info.data.dataSource === "live" ? (
+              <p className="mt-3 flex gap-2 rounded-md border border-positive/25 bg-positive-soft px-3 py-2 text-2xs leading-relaxed text-positive">
+                <Info aria-hidden className="mt-0.5 size-3 shrink-0" />
+                {t("settings.liveNotice")}
+              </p>
+            ) : null}
             {info.data.network === "mainnet" && (!info.data.rpcUrl || !info.data.horizonUrl) ? (
               <p className="mt-3 flex gap-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-2xs leading-relaxed text-warning">
                 <AlertTriangle aria-hidden className="mt-0.5 size-3 shrink-0" />
@@ -72,6 +84,8 @@ function NetworkPanel() {
 function WalletPanel() {
   const wallet = useWallet();
   const { network } = usePreferences();
+  const info = useApiQuery("network", { network });
+  const horizonUrl = info.data?.horizonUrl ?? null;
   const walletNetwork = wallet.status === "connected" ? wallet.session.walletNetwork : null;
   const mismatch = walletNetwork !== null && walletNetwork.toLowerCase() !== network;
 
@@ -83,6 +97,7 @@ function WalletPanel() {
             <Row label={t("wallet.address")}>{wallet.session.address}</Row>
             <Row label={t("wallet.walletNetwork")}>{walletNetwork ?? t("common.none")}</Row>
           </dl>
+          {horizonUrl ? <WalletBalances address={wallet.session.address} horizonUrl={horizonUrl} /> : null}
           {mismatch ? (
             <p role="status" className="flex gap-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-2xs text-warning">
               <AlertTriangle aria-hidden className="mt-0.5 size-3 shrink-0" />

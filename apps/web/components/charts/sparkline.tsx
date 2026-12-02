@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { extent, linePath, linearScale } from "./scale";
 
 type SparklineProps = {
@@ -8,6 +9,13 @@ type SparklineProps = {
 
 /** Tiny trend line. Colored by direction: accent when flat or up, warning when down. */
 export function Sparkline({ values, label, className }: SparklineProps) {
+  if (values.length < 2) {
+    return (
+      <span className="text-2xs text-fg-faint" title={label}>
+        {t("dashboard.collecting")}
+      </span>
+    );
+  }
   const width = 80;
   const height = 24;
   const [min, max] = extent(values);

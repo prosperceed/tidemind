@@ -53,7 +53,7 @@ export function SimulatorView() {
   const set = <K extends keyof BacktestConfig>(key: K, value: BacktestConfig[K]) => setConfig((previous) => ({ ...previous, [key]: value }));
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
       <Panel title={t("simulator.config")} className="lg:sticky lg:top-20">
         <form onSubmit={submit} noValidate className="space-y-4">
           <Segmented

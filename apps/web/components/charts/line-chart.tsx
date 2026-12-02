@@ -62,7 +62,7 @@ export function LineChart({ series, xLabels, formatY, summary, height = 220, inc
       : `${xLabels[active] ?? ""}: ${series.map((entry) => `${entry.label} ${formatY(entry.values[active] ?? Number.NaN)}`).join(", ")}`;
 
   return (
-    <div ref={ref} className="relative w-full">
+    <div ref={ref} className="relative w-full min-w-0 overflow-hidden">
       <svg
         width={width}
         height={height}

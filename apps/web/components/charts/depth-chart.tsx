@@ -42,7 +42,7 @@ export function DepthChart({ bids, asks, summary, bidLabel, askLabel, height = 2
   const askPoints = stepped(asks, 1);
 
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="w-full min-w-0 overflow-hidden">
       <svg width={width} height={height} role="img" aria-label={summary} className="block">
         {ticks.map((tick) => (
           <g key={tick}>

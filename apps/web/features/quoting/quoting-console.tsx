@@ -123,7 +123,7 @@ function Console({ state }: { state: QuotingState }) {
   };
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
       <form onSubmit={submit} noValidate className="space-y-4 lg:sticky lg:top-20">
         <Panel title={t("quoting.limits")} description={t("quoting.limitsHint")} className="border-accent-line/60">
           <LimitsForm draft={limits} onChange={setLimits} errors={errors} />

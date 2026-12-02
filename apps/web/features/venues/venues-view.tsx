@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useId, useState } from "react";
-import { ExternalLink, FilterX, Search } from "lucide-react";
+import { ExternalLink, FilterX, GitPullRequestArrow, Search } from "lucide-react";
 import type { PoolSortKey, PoolSummary, SortOrder, Venue, VenueKind, VenueStatus } from "@tidemind/schemas";
 import { ApiErrorState } from "@/components/states/api-error";
 import { StatusMessage } from "@/components/states/status-message";
@@ -77,6 +77,23 @@ export function VenuesView() {
           </div>
         )}
       </section>
+
+      {venues.data && venues.data.planned.length > 0 ? (
+        <div className="mt-4 flex flex-wrap items-start gap-3 rounded-lg border border-line-strong bg-ink-850 px-4 py-3">
+          <GitPullRequestArrow aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-strong" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-fg">{t("venues.plannedTitle", { venues: venues.data.planned.map((venue) => venue.name).join(", ") })}</p>
+            <p className="mt-0.5 text-xs text-fg-muted">{t("venues.plannedBody")}</p>
+          </div>
+          <a
+            href="https://github.com/prosperceed/tidemind/tree/main/docs/issues"
+            className="inline-flex items-center gap-1 self-center rounded-xs text-xs text-accent-strong hover:text-fg"
+          >
+            {t("venues.plannedCta")}
+            <ExternalLink aria-hidden className="size-3" />
+          </a>
+        </div>
+      ) : null}
 
       <Panel title={t("venues.poolTable")} className="mt-4" bodyClassName="p-0">
         <div className="flex flex-wrap items-end gap-3 border-b border-line px-4 py-3">
@@ -220,7 +237,9 @@ function PoolTable({ pools, sort, order, onSort, loading }: PoolTableProps) {
                 <td className="num px-4 py-2.5 text-right text-xs text-fg">{formatUsd(pool.tvlUsd)}</td>
                 <td className="num px-4 py-2.5 text-right text-xs text-fg">{formatUsd(pool.depthUsd2pct)}</td>
                 <td className="num px-4 py-2.5 text-right text-xs text-fg-muted">{formatBps(pool.spreadBps)}</td>
-                <td className="num px-4 py-2.5 text-right text-xs text-fg-muted">{formatUsd(pool.volume24hUsd)}</td>
+                <td className="num px-4 py-2.5 text-right text-xs text-fg-muted" title={pool.volume24hUsd === null ? t("venues.volumePairOnly") : undefined}>
+                  {formatUsd(pool.volume24hUsd)}
+                </td>
                 <td className="px-4 py-2.5 text-right">
                   {age >= STALE_MINUTES ? (
                     <Badge tone="warning">{t("venues.stale")} {formatDuration(age * 60_000)}</Badge>
