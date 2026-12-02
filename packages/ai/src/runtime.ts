@@ -1,3 +1,4 @@
+import { createInsightWriter, INSIGHT_TEXT_SCHEMA_NAME, insightTextMockResponder } from "./agents/insight-writer";
 import { createRouteExplainer, ROUTE_EXPLANATION_SCHEMA_NAME, routeExplanationMockResponder } from "./agents/route-explainer";
 import { MemoryAiCache, type AiCache } from "./cache";
 import { ProviderChain } from "./chain";
@@ -9,7 +10,10 @@ import type { LlmProvider } from "./types";
 
 export function createMockProvider(): MockProvider {
   return new MockProvider({
-    responders: { [ROUTE_EXPLANATION_SCHEMA_NAME]: routeExplanationMockResponder },
+    responders: {
+      [ROUTE_EXPLANATION_SCHEMA_NAME]: routeExplanationMockResponder,
+      [INSIGHT_TEXT_SCHEMA_NAME]: insightTextMockResponder,
+    },
   });
 }
 
@@ -44,6 +48,7 @@ export type AiRuntime = {
   providerIds: string[];
   cache: AiCache;
   routeExplainer: ReturnType<typeof createRouteExplainer>;
+  insightWriter: ReturnType<typeof createInsightWriter>;
 };
 
 /**
@@ -61,5 +66,6 @@ export function createAiRuntime(config: AiConfig, options: { cache?: AiCache; fe
     providerIds: chain.providerIds,
     cache,
     routeExplainer: createRouteExplainer({ provider: chain, cache, timeoutMs: config.AI_TIMEOUT_MS }),
+    insightWriter: createInsightWriter({ provider: chain, cache, timeoutMs: config.AI_TIMEOUT_MS }),
   };
 }

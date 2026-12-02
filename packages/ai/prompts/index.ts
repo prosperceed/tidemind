@@ -1,3 +1,4 @@
+import * as insightWriterV1 from "./insight-writer/v1";
 import * as routeExplainerV1 from "./route-explainer/v1";
 
 /**
@@ -8,4 +9,5 @@ import * as routeExplainerV1 from "./route-explainer/v1";
  */
 export const prompts = {
   routeExplainer: routeExplainerV1,
+  insightWriter: insightWriterV1,
 } as const;

@@ -1,14 +1,17 @@
 import { parseArgs } from "node:util";
 import { parseAiConfig } from "../src/config";
+import { createInsightWriter } from "../src/agents/insight-writer";
 import { createRouteExplainer } from "../src/agents/route-explainer";
 import { MemoryAiCache } from "../src/cache";
 import { ProviderChain } from "../src/chain";
 import { buildProviders, createMockProvider } from "../src/runtime";
 import { loadRouteExplainerCases } from "./cases";
 import { checkRouteExplanation } from "./checks";
+import { loadInsightCases } from "./insight-cases";
+import { checkInsightText } from "./insight-checks";
 
 /**
- * Runs the route-explainer eval suite.
+ * Runs the eval suites for every agent (route-explainer, insight-writer).
  *   pnpm eval:ai                      mock provider, offline (CI default)
  *   pnpm eval:ai --provider groq      needs GROQ_API_KEY and model env vars
  *   pnpm eval:ai --provider ollama    needs OLLAMA_BASE_URL and model env vars
@@ -28,6 +31,7 @@ async function main() {
         })();
 
   const explainer = createRouteExplainer({ provider, cache: new MemoryAiCache(), timeoutMs: config.AI_TIMEOUT_MS });
+  const writer = createInsightWriter({ provider, cache: new MemoryAiCache(), timeoutMs: config.AI_TIMEOUT_MS });
   let failures = 0;
 
   for (const testCase of loadRouteExplainerCases()) {
@@ -38,7 +42,16 @@ async function main() {
     if (usedFallback) failed.push({ name: "model-answered", passed: false, detail: result.provenance.fallbackReason ?? "" });
     failures += failed.length;
     const status = failed.length === 0 ? "PASS" : "FAIL";
-    console.info(`${status}  ${testCase.name}  (${result.provenance.provider}, ${result.provenance.origin})`);
+    console.info(`${status}  route/${testCase.name}  (${result.provenance.provider}, ${result.provenance.origin})`);
+    for (const check of failed) console.info(`      - ${check.name}${check.detail ? `: ${check.detail}` : ""}`);
+  }
+
+  for (const testCase of loadInsightCases()) {
+    const result = await writer.write(testCase.input, testCase.template);
+    const failed = checkInsightText({ title: result.title, body: result.body }, testCase.input).filter((check) => !check.passed);
+    if (providerId !== "mock" && result.origin === "fallback") failed.push({ name: "model-answered", passed: false, detail: result.fallbackReason ?? "" });
+    failures += failed.length;
+    console.info(`${failed.length === 0 ? "PASS" : "FAIL"}  insight/${testCase.name}  (${result.provider}, ${result.origin})`);
     for (const check of failed) console.info(`      - ${check.name}${check.detail ? `: ${check.detail}` : ""}`);
   }
 
@@ -46,7 +59,7 @@ async function main() {
     console.error(`\n${failures} check(s) failed`);
     process.exit(1);
   }
-  console.info("\nAll route-explainer evals passed");
+  console.info("\nAll evals passed");
 }
 
 main().catch((error: unknown) => {

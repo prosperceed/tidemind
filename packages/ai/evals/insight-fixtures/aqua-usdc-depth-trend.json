@@ -1,0 +1,28 @@
+{
+  "input": {
+    "kind": "depth-forecast",
+    "severity": "medium",
+    "pair": "AQUA/USDC",
+    "venues": [
+      "SDEX orderbook"
+    ],
+    "signals": [
+      {
+        "label": "Depth 2 hours ago",
+        "value": "$18,400"
+      },
+      {
+        "label": "Depth now",
+        "value": "$13,900"
+      },
+      {
+        "label": "Change",
+        "value": "-24.5%"
+      }
+    ]
+  },
+  "template": {
+    "title": "AQUA/USDC depth fell 24% over 2 hours",
+    "body": "Depth within 2% went from $18,400 to $13,900. If the trend holds, routes on this pair will see higher impact over the next day. This is a trend extrapolation, not a prediction of any venue's behavior."
+  }
+}

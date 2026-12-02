@@ -1,0 +1,29 @@
+{
+  "input": {
+    "kind": "liquidity-gap",
+    "severity": "high",
+    "pair": "USDC/NGNC",
+    "venues": [
+      "SDEX orderbook",
+      "Classic liquidity pools"
+    ],
+    "signals": [
+      {
+        "label": "Best spread",
+        "value": "13825.3 bps"
+      },
+      {
+        "label": "Pools on pair",
+        "value": "2"
+      },
+      {
+        "label": "Venues",
+        "value": "sdex, classic-pools"
+      }
+    ]
+  },
+  "template": {
+    "title": "USDC/NGNC spread is 13825.3 bps at the best venue",
+    "body": "The tightest venue still quotes 13825.3 bps between bid and ask, well above the 60 bps threshold. Takers pay this on every round trip, which discourages flow and keeps the market thin."
+  }
+}

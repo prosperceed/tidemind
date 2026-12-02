@@ -1,0 +1,25 @@
+{
+  "input": {
+    "kind": "liquidity-gap",
+    "severity": "medium",
+    "pair": "XLM/ARST",
+    "venues": [
+      "SDEX orderbook",
+      "Classic liquidity pools"
+    ],
+    "signals": [
+      {
+        "label": "Depth within 2%",
+        "value": "4210 usd"
+      },
+      {
+        "label": "Pools on pair",
+        "value": "2"
+      }
+    ]
+  },
+  "template": {
+    "title": "XLM/ARST is too thin to absorb ordinary trades",
+    "body": "Only $4,210 of liquidity sits within 2% of mid across 2 venue(s). A trade of that size would move the price by 2% or more. Quoting here, even with small inventory, would meaningfully deepen the market."
+  }
+}

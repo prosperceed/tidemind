@@ -1,0 +1,25 @@
+{
+  "input": {
+    "kind": "manipulation-risk",
+    "severity": "high",
+    "pair": "USDC/EURC",
+    "venues": [
+      "SDEX orderbook",
+      "Classic liquidity pools"
+    ],
+    "signals": [
+      {
+        "label": "Cross-venue price gap",
+        "value": "94.2 bps"
+      },
+      {
+        "label": "Pools on pair",
+        "value": "2"
+      }
+    ]
+  },
+  "template": {
+    "title": "USDC/EURC trades 94.2 bps apart on sdex and classic-pools",
+    "body": "The same pair is priced 94.2 bps differently on two venues. That usually closes through arbitrage. When it persists on thin pools, it can also mean one pool was pushed and left there, so treat quotes from the outlier with care."
+  }
+}

@@ -19,6 +19,8 @@ export {
   ROUTE_EXPLANATION_SCHEMA_NAME,
 } from "./agents/route-explainer";
 export type { RouteExplainer, RouteExplainerDeps } from "./agents/route-explainer";
+export { createInsightWriter, insightTextMockResponder, INSIGHT_TEXT_SCHEMA_NAME } from "./agents/insight-writer";
+export type { InsightWriter, InsightWriterResult } from "./agents/insight-writer";
 export { buildRouteExplanationTemplate } from "./agents/route-explainer-template";
 export { toExplainerInput, describeInputs } from "./agents/route-explainer-input";
 export { createAiRuntime, createMockProvider, buildProviders } from "./runtime";
