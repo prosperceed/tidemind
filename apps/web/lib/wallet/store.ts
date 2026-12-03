@@ -96,4 +96,17 @@ export function useWallet(): WalletState {
   return useSyncExternalStore(subscribe, () => state, () => CHECKING);
 }
 
+/**
+ * Asks the wallet to sign a swap transaction the user is reviewing. The
+ * wallet shows its own summary and the user approves or declines there.
+ */
+export async function signTransactionWithWallet(xdr: string, networkPassphrase: string): Promise<string> {
+  if (state.status !== "signed-in") throw new WalletError("unknown", "Sign in first");
+  return connector.signTransaction(xdr, networkPassphrase, state.session.address);
+}
+
+export function walletErrorCode(error: unknown): WalletErrorCode {
+  return errorCode(error);
+}
+
 export const walletConnectorName = connector.name;

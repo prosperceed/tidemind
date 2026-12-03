@@ -26,9 +26,11 @@ export class WalletError extends Error {
 }
 
 /**
- * A wallet Tidemind can sign in with. It reads the public key and signs one
- * plain-text sign-in message (SEP-53). There is deliberately no method that
- * signs a transaction or an auth entry.
+ * A wallet Tidemind can sign in and swap with. It reads the public key, signs
+ * the plain-text sign-in message (SEP-53) and signs a swap transaction the
+ * user reviewed. The wallet shows every request and the user approves it
+ * there; nothing is signed without that. There is no method for Soroban auth
+ * entries.
  */
 export interface WalletConnector {
   readonly id: string;
@@ -36,6 +38,8 @@ export interface WalletConnector {
   connect(): Promise<WalletConnection>;
   /** Returns the base64 SEP-53 signature of `message` by `address`. */
   signMessage(message: string, address: string): Promise<string>;
+  /** Returns the transaction envelope (base64 XDR) signed by `address`. */
+  signTransaction(xdr: string, networkPassphrase: string, address: string): Promise<string>;
   disconnect(): Promise<void>;
 }
 

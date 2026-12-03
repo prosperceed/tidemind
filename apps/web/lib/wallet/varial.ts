@@ -48,6 +48,18 @@ export class VarialConnector implements WalletConnector {
     return typeof result.signedMessage === "string" ? result.signedMessage : bytesToBase64(new Uint8Array(result.signedMessage));
   }
 
+  async signTransaction(xdr: string, networkPassphrase: string, address: string): Promise<string> {
+    const sdk = await import("@stellar/varial-sdk");
+    const result = await sdk.signTransaction(xdr, { networkPassphrase, address });
+    if (failed(result.error) || !result.signedTxXdr) {
+      throw new WalletError("rejected", "The wallet declined to sign the transaction");
+    }
+    if (result.signerAddress && result.signerAddress !== address) {
+      throw new WalletError("wrong-account", "The wallet signed with a different account");
+    }
+    return result.signedTxXdr;
+  }
+
   async disconnect(): Promise<void> {
     const sdk = await import("@stellar/varial-sdk");
     await sdk.disconnect();

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Compass, Route as RouteIcon } from "lucide-react";
-import type { RouteQuote } from "@tidemind/schemas";
+import type { RouteQuote, RouteQuoteRequestInput } from "@tidemind/schemas";
 import { TidemindApiError } from "@tidemind/sdk";
 import { ExplanationPanel, type ExplanationState } from "@/components/ai/explanation-panel";
 import { ApiErrorState } from "@/components/states/api-error";
@@ -18,6 +18,7 @@ import { useNow } from "@/lib/use-now";
 import { RouteDetail } from "./route-detail";
 import { RouteForm, validateRouteForm, type RouteFormValues } from "./route-form";
 import { RouteList } from "./route-list";
+import { SwapPanel } from "./swap-panel";
 
 const INITIAL: Omit<RouteFormValues, "venues" | "slippageBps"> = { from: "usdc", to: "ngnc", amount: "2500", maxHops: "3" };
 
@@ -31,6 +32,7 @@ export function RouteExplorer() {
   const [values, setValues] = useState<RouteFormValues | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [lastRequest, setLastRequest] = useState<RouteQuoteRequestInput | null>(null);
   const [explanation, setExplanation] = useState<ExplanationState>({ status: "idle" });
   const explainController = useRef<AbortController | null>(null);
 
@@ -64,14 +66,16 @@ export function RouteExplorer() {
     setShowErrors(true);
     if (Object.keys(validateRouteForm(form)).length > 0) return;
     const allVenues = venues.data?.items.length === form.venues.length;
-    const result = await quote.run({
+    const request: RouteQuoteRequestInput = {
       from: form.from,
       to: form.to,
       amount: form.amount.trim(),
       maxHops: Number(form.maxHops),
       slippageBps: form.slippageBps,
       venues: allVenues ? undefined : form.venues,
-    });
+    };
+    const result = await quote.run(request);
+    setLastRequest(result ? request : null);
     const best = result?.bestRouteId ?? null;
     setSelectedId(best);
     if (result && best) void explain(result, best);
@@ -139,6 +143,7 @@ export function RouteExplorer() {
 
         {data && selected ? (
           <Panel title={`#${selected.rank} ${t("routes.path")}`}>
+            {lastRequest ? <SwapPanel key={selected.id} route={selected} request={lastRequest} assets={assets.data.items} /> : null}
             <RouteDetail route={selected} quote={data} assets={assets.data.items} />
           </Panel>
         ) : null}
