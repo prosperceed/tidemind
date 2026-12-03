@@ -17,6 +17,12 @@ const BaseEnvSchema = z.object({
     /** Where admin accounts live. Defaults to Postgres when DATABASE_URL is set; "memory" is for local development only. */
     ADMIN_STORE: z.preprocess(emptyToUndefined, z.enum(["postgres", "memory"]).optional()),
     ADMIN_DEV_EMAIL: z.preprocess(emptyToUndefined, z.email().default("dev@tidemind.local")),
+    /** Lets signed-in wallets execute Classic swaps on mainnet. Off unless set to "true". */
+    SWAPS_ENABLED: z.preprocess(emptyToUndefined, z.enum(["true", "false"]).default("false")).transform((value) => value === "true"),
+    /** Tidemind's fee on Classic swaps, in bps of the input. Capped at 50 (0.5%). */
+    SWAP_FEE_BPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(50).default(0)),
+    /** Account that receives the swap fee. Needs a trustline for each asset it should collect. */
+    SWAP_FEE_TREASURY: z.preprocess(emptyToUndefined, z.string().regex(/^G[A-Z2-7]{55}$/, "Expected a Stellar public key (G...)").optional()),
 });
 
 const ServerEnvSchema = BaseEnvSchema.and(AiConfigSchema)
@@ -26,6 +32,12 @@ const ServerEnvSchema = BaseEnvSchema.and(AiConfigSchema)
     }
     if (env.TIDEMIND_DATA_SOURCE === "live" && !env.STELLAR_MAINNET_HORIZON_URL) {
       ctx.addIssue({ code: "custom", path: ["STELLAR_MAINNET_HORIZON_URL"], message: "TIDEMIND_DATA_SOURCE=live needs a mainnet Horizon URL" });
+    }
+    if (env.SWAP_FEE_BPS > 0 && !env.SWAP_FEE_TREASURY) {
+      ctx.addIssue({ code: "custom", path: ["SWAP_FEE_TREASURY"], message: "SWAP_FEE_BPS above 0 needs SWAP_FEE_TREASURY" });
+    }
+    if (env.SWAPS_ENABLED && env.TIDEMIND_DATA_SOURCE !== "live") {
+      ctx.addIssue({ code: "custom", path: ["SWAPS_ENABLED"], message: "SWAPS_ENABLED needs TIDEMIND_DATA_SOURCE=live: fixture routes cannot be executed" });
     }
     if (env.ADMIN_STORE === "postgres" && !env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["ADMIN_STORE"], message: "ADMIN_STORE=postgres needs DATABASE_URL" });

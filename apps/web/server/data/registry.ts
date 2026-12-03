@@ -21,16 +21,18 @@ export function createFixtureMarketContext(): MarketContext {
     prices: new FixturePriceSource(),
     volumes: null,
     plannedVenues: [],
+    horizon: null,
   };
 }
 
 /**
  * Live mainnet context: the SDEX and Classic pools read from Horizon, prices
  * and volumes derived from the same data. Soroban AMMs are listed as planned;
- * their adapters are open contributor issues (docs/issues).
+ * their adapters are open contributor issues on GitHub (#2, #3).
  */
 export function createLiveMarketContext(horizonUrl: string, fetchImpl?: typeof fetch): MarketContext {
-  const market = new LiveMarket(createHorizonClient({ baseUrl: horizonUrl, fetch: fetchImpl }));
+  const horizon = createHorizonClient({ baseUrl: horizonUrl, fetch: fetchImpl });
+  const market = new LiveMarket(horizon);
   const prices = new HorizonPriceSource(market);
   return {
     source: "live",
@@ -39,6 +41,7 @@ export function createLiveMarketContext(horizonUrl: string, fetchImpl?: typeof f
     prices,
     volumes: new HorizonVolumeSource(market, prices),
     plannedVenues: ["soroswap", "aquarius", "phoenix", "comet"],
+    horizon,
   };
 }
 

@@ -14,7 +14,7 @@ import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { ApiFailure, zodDetails } from "./errors";
 import type { RateLimitDecision } from "./rate-limit";
-import { requireWallet } from "../wallet/session";
+import { requireWallet, type WalletContext } from "../wallet/session";
 
 type Endpoint<N extends EndpointName> = (typeof endpoints)[N];
 type ParsedQuery<N extends EndpointName> = Endpoint<N> extends { query: z.ZodType } ? z.output<Endpoint<N>["query"]> : undefined;
@@ -27,6 +27,8 @@ export type HandlerContext<N extends EndpointName> = {
   query: ParsedQuery<N>;
   body: ParsedBody<N>;
   signal: AbortSignal;
+  /** The signed-in wallet. Always set for wallet-only endpoints, null for public ones. */
+  wallet: WalletContext | null;
 };
 
 export type HandlerResult<N extends EndpointName> = {
@@ -109,14 +111,14 @@ export function defineHandler<N extends EndpointName>(
         }
       }
 
-      if (needsWallet) await requireWallet(request);
+      const wallet = needsWallet ? await requireWallet(request) : null;
 
       const params = Object.fromEntries(new URL(request.url).searchParams);
       const network = parseWith(NetworkSchema.default("mainnet"), params.network, "network");
       const query = ("query" in endpoint ? parseWith(endpoint.query, params, "query parameters") : undefined) as ParsedQuery<N>;
       const body = ("body" in endpoint ? parseWith(endpoint.body, await readJson(request), "request body") : undefined) as ParsedBody<N>;
 
-      const result = await handler({ request, requestId, network, query, body, signal: request.signal });
+      const result = await handler({ request, requestId, network, query, body, signal: request.signal, wallet });
 
       const output = endpoint.response.safeParse(result.data);
       if (!output.success) {

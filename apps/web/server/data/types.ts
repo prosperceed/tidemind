@@ -1,3 +1,4 @@
+import type { HorizonClient } from "./live/horizon-client";
 import type { AdapterMode, Asset, AssetId, DataSource, PoolModel, VenueStatus } from "@tidemind/schemas";
 import type { VenueInfo } from "@tidemind/fixtures";
 import type { BookLevel, SwapResult } from "./pricing/amm";
@@ -78,4 +79,6 @@ export type MarketContext = {
   volumes: VolumeSource | null;
   /** Venues known to Tidemind that this context cannot serve yet, shown as contributor opportunities. */
   plannedVenues: readonly string[];
+  /** Horizon for the live network, used to prepare and submit swaps. Null for fixtures. */
+  horizon: HorizonClient | null;
 };

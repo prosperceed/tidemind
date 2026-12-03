@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@stellar/stellar-base": "15.0.0",
     "@stellar/varial-sdk": "7.0.0",
     "@tidemind/ai": "workspace:*",
     "@tidemind/db": "workspace:*",

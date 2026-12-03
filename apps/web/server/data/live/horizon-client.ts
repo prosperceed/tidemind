@@ -41,6 +41,51 @@ const AccountSchema = z.object({
   ),
 });
 
+const AccountDetailsSchema = z.object({
+  id: z.string(),
+  sequence: z.string().regex(/^\d+$/),
+  subentry_count: z.number().int().nonnegative(),
+  num_sponsoring: z.number().int().nonnegative().default(0),
+  num_sponsored: z.number().int().nonnegative().default(0),
+  balances: z.array(
+    z.object({
+      asset_type: z.string(),
+      asset_code: z.string().optional(),
+      asset_issuer: z.string().optional(),
+      liquidity_pool_id: z.string().optional(),
+      balance: z.string(),
+      limit: z.string().optional(),
+      buying_liabilities: z.string().optional(),
+      selling_liabilities: z.string().optional(),
+    }),
+  ),
+});
+
+const FeeStatsSchema = z.object({
+  last_ledger_base_fee: z.string().regex(/^\d+$/),
+  fee_charged: z.object({ p70: z.string().regex(/^\d+$/) }),
+});
+
+const SubmitSuccessSchema = z.object({
+  hash: z.string().regex(/^[0-9a-f]{64}$/),
+  ledger: z.number().int().positive(),
+  successful: z.boolean(),
+});
+
+const SubmitProblemSchema = z.object({
+  title: z.string().optional(),
+  extras: z
+    .object({
+      result_codes: z.object({ transaction: z.string(), operations: z.array(z.string()).optional() }).optional(),
+    })
+    .optional(),
+});
+
+export type AccountDetails = z.infer<typeof AccountDetailsSchema>;
+export type SubmitOutcome =
+  | { ok: true; hash: string; ledger: number }
+  | { ok: false; status: number | null; transaction: string | null; operations: string[] };
+
 export type OrderBook = { bids: { price: number; amount: number }[]; asks: { price: number; amount: number }[] };
 export type HorizonPool = z.infer<typeof LiquidityPoolsSchema>["_embedded"]["records"][number];
 export type HorizonBalance = z.infer<typeof AccountSchema>["balances"][number];
@@ -78,11 +123,12 @@ export type HorizonClientOptions = {
 };
 
 /**
- * Minimal read-only Horizon client. Only the endpoints Tidemind uses, every
+ * Minimal Horizon client. Only the endpoints Tidemind uses, every
  * response validated, every call bounded by a timeout. See docs/research.md
  * for the parameter names, which were confirmed against live Horizon.
  */
 export function createHorizonClient(options: HorizonClientOptions) {
+  // Reads plus one write: submitting a transaction the user signed in their own wallet.
   const baseUrl = options.baseUrl.replace(/\/$/, "");
   const doFetch = options.fetch ?? fetch;
   const timeoutMs = options.timeoutMs ?? 12_000;
@@ -141,6 +187,50 @@ export function createHorizonClient(options: HorizonClientOptions) {
         (sum, bucket) => ({ base: sum.base + bucket.base_volume, counter: sum.counter + bucket.counter_volume, trades: sum.trades + Number(bucket.trade_count) }),
         { base: 0, counter: 0, trades: 0 },
       );
+    },
+
+    /** Sequence, reserves and balances with limits and liabilities. Null when the account does not exist. */
+    async account(accountId: string, signal?: AbortSignal): Promise<AccountDetails | null> {
+      try {
+        return await get(`/accounts/${accountId}`, {}, AccountDetailsSchema, signal);
+      } catch (error) {
+        if (error instanceof HorizonError && error.status === 404) return null;
+        throw error;
+      }
+    },
+
+    /** Recent fee levels, in stroops per operation. */
+    async feeStats(signal?: AbortSignal): Promise<{ baseFee: number; p70: number }> {
+      const body = await get("/fee_stats", {}, FeeStatsSchema, signal);
+      return { baseFee: Number(body.last_ledger_base_fee), p70: Number(body.fee_charged.p70) };
+    },
+
+    /**
+     * Submits a signed transaction envelope. Waits for the ledger, so the
+     * timeout is longer than reads. Failures come back with Horizon's result
+     * codes instead of throwing; only an unreachable Horizon throws.
+     */
+    async submitTransaction(envelopeXdr: string, signal?: AbortSignal): Promise<SubmitOutcome> {
+      const timeout = AbortSignal.timeout(Math.max(timeoutMs, 60_000));
+      let response: Response;
+      try {
+        response = await doFetch(`${baseUrl}/transactions`, {
+          method: "POST",
+          headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded", "user-agent": USER_AGENT },
+          body: new URLSearchParams({ tx: envelopeXdr }).toString(),
+          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        });
+      } catch {
+        throw new HorizonError(timeout.aborted ? "Horizon timed out on /transactions" : "Could not reach Horizon for /transactions");
+      }
+      const json: unknown = await response.json().catch(() => null);
+      if (response.ok) {
+        const parsed = SubmitSuccessSchema.safeParse(json);
+        if (parsed.success && parsed.data.successful) return { ok: true, hash: parsed.data.hash, ledger: parsed.data.ledger };
+      }
+      const problem = SubmitProblemSchema.safeParse(json);
+      const codes = problem.success ? problem.data.extras?.result_codes : undefined;
+      return { ok: false, status: response.status, transaction: codes?.transaction ?? null, operations: codes?.operations ?? [] };
     },
 
     async balances(accountId: string, signal?: AbortSignal): Promise<HorizonBalance[] | null> {

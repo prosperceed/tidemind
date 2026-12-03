@@ -23,10 +23,20 @@ function poolKey(params: URLSearchParams): string | undefined {
  * degraded and stale behavior; with `partial`, trade aggregations still
  * answer, which mimics a cold start where only some calls succeed.
  */
-export function horizonFetch(options: { fail?: string[]; calls?: string[]; partial?: boolean } = {}): typeof fetch {
-  return (async (input: string | URL | Request) => {
+export function horizonFetch(
+  options: {
+    fail?: string[];
+    calls?: string[];
+    partial?: boolean;
+    /** Answers other Horizon paths (accounts, fee stats, submissions) before the recorded files. */
+    extra?: (url: URL, init: RequestInit | undefined) => Response | undefined;
+  } = {},
+): typeof fetch {
+  return (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     options.calls?.push(url.pathname);
+    const extra = options.extra?.(url, init);
+    if (extra) return extra;
     const key =
       url.pathname === "/order_book"
         ? pairKey(url.searchParams, "selling", "buying")
