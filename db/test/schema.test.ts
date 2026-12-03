@@ -41,7 +41,9 @@ describe("database schema", () => {
         "simulations",
         "venue_overrides",
         "venues",
+        "wallet_challenges",
         "wallet_profiles",
+        "wallet_sessions",
       ].sort(),
     );
   });

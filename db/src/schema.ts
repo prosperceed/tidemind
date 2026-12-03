@@ -152,6 +152,46 @@ export const walletProfiles = pgTable(
   ],
 );
 
+/**
+ * One-time sign-in messages. The wallet signs the stored message (SEP-53);
+ * a challenge is consumed on first use and expires after a few minutes.
+ */
+export const walletChallenges = pgTable(
+  "wallet_challenges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    publicKey: varchar("public_key", { length: 56 }).notNull(),
+    network: networkEnum("network").notNull(),
+    message: text("message").notNull(),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("wallet_challenges_expires_idx").on(table.expiresAt),
+    check("wallet_challenges_public_key_format", sql`${table.publicKey} ~ '^G[A-Z2-7]{55}$'`),
+  ],
+);
+
+/** Signed-in wallet sessions, stored as SHA-256 of the cookie token. */
+export const walletSessions = pgTable(
+  "wallet_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    walletProfileId: uuid("wallet_profile_id")
+      .notNull()
+      .references(() => walletProfiles.id, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    createdAt: createdAt(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("wallet_sessions_token_idx").on(table.tokenHash),
+    index("wallet_sessions_profile_idx").on(table.walletProfileId),
+  ],
+);
+
 export const savedRoutes = pgTable("saved_routes", {
   id: uuid("id").primaryKey().defaultRandom(),
   walletProfileId: uuid("wallet_profile_id").references(() => walletProfiles.id, { onDelete: "cascade" }),
