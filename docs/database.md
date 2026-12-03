@@ -1,6 +1,6 @@
 # Database
 
-Postgres on Neon, accessed through Drizzle ORM. The schema is in `db/src/schema.ts`; migrations are plain SQL committed in `db/migrations`. The app does not read the database in Phase 1; Phase 2 wires it in.
+Postgres on Neon, accessed through Drizzle ORM. The schema is in `db/src/schema.ts`; migrations are plain SQL committed in `db/migrations`. The app uses it today for wallet sign-in and the admin console; market data tables are wired in during Phase 2.
 
 ## Commands
 
@@ -41,8 +41,10 @@ The `db:*` scripts read `DATABASE_URL` from the repository-root `.env` (the one 
 Every migration has a reverse script in `db/migrations/down/`. They are destructive and run by hand:
 
 ```bash
-psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
+psql "$DATABASE_URL" -f db/migrations/down/0002_wallet_auth.down.sql
 ```
+
+Roll back newest first: `0002_wallet_auth`, then `0001_admin`, then `0000_initial`.
 
 ## Tables
 
@@ -57,7 +59,9 @@ psql "$DATABASE_URL" -f db/migrations/down/0000_initial.down.sql
 | `simulations`, `simulation_results` | Backtest and quoting runs |
 | `alerts` | Detector findings with text provenance (model or template, provider, prompt version) |
 | `agent_configs` | Quoting agent settings; a check constraint allows only `simulation` mode |
-| `wallet_profiles` | Public keys only, format-checked. No secrets anywhere |
+| `wallet_profiles` | One row per wallet and network that has signed in: public key (format-checked), first seen, last seen. No secrets anywhere |
+| `wallet_challenges` | One-time sign-in messages: address, message, expiry, when used. Expired rows are pruned on each new challenge |
+| `wallet_sessions` | Wallet sessions, stored as SHA-256 of the cookie token, with expiry and last use |
 | `ai_cache` | Agent output cache with TTL |
 | `ai_requests` | One row per agent call (route-explainer and insight-writer; provider calls and fallbacks, not cache hits): provider, model, latency, input hash. Never raw inputs |
 | `admin_users` | Admin accounts: role, status, scrypt password hash, lockout state |

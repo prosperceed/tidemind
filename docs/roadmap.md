@@ -20,6 +20,7 @@ Ahead of the phase plan, parts of Phases 2 and 3 now run on real data:
 - The insight-writer agent writes up live detector findings; both agents honor the admin kill switch and log their calls
 - Admin console with roles, audit log, venue overrides and AI controls (see [admin.md](admin.md))
 - Read-only wallet balances in Settings, read in the browser from Horizon
+- Wallet sign-in (2026-12-03): the app opens only for a signed-in wallet; sessions and wallet profiles stored in Postgres (see [wallet-sign-in.md](wallet-sign-in.md))
 
 Left on purpose for contributors, each with a drafted issue: live Soroban AMM adapters (Aquarius, Soroswap, Phoenix, Comet), persisting depth history, and the items below.
 
@@ -28,7 +29,7 @@ Left on purpose for contributors, each with a drafted issue: live Soroban AMM ad
 - Neon wired in; `ai_cache` replaces the in-memory cache
 - Scheduled jobs: depth snapshots into `depth_snapshots`, detector runs, insight-writer agent ahead of page views
 - Shared rate limit store
-- Saved routes and wallet profiles (public keys only)
+- Saved routes per signed-in wallet (wallet profiles are done)
 
 ## Phase 3: Routing and pricing engine
 

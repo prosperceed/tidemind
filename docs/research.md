@@ -191,3 +191,13 @@ Source: https://developers.stellar.org/docs/data/apis/horizon/api-reference/aggr
 
 **What the live data shows.** The first live snapshot confirmed Tidemind's premise: XLM/USDC had a 7.9 bps spread and about $282k within 2% of mid, while USDC/NGNC had 2 bids, a spread near 13,800 bps and almost no depth within 2%, and USDC/ARST was priced about 19,000 bps apart between the SDEX and its Classic pool.
 
+
+## 11. Wallet sign-in (2026-12-03)
+
+**SEP-53, Sign and Verify Messages** (Final, version 1.0.0). A message is signed as an Ed25519 signature over `SHA-256("Stellar Signed Message:\n" + message)`, with the message UTF-8 encoded. The prefix keeps a message signature from ever being valid for a transaction. The SEP notes that holding a key does not prove control of a multi-signer account. Tidemind's verifier passes the SEP's published test vectors (`apps/web/test/unit/wallet-signature.test.ts`).
+Source: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md
+
+**Freighter (Varial) `signMessage`.** `signMessage(message, { address })` returns `{ signedMessage, signerAddress, error? }`; the docs say it follows SEP-53 and returns a base64 Ed25519 signature. The installed `@stellar/varial-sdk` 7.0.0 types also allow raw bytes from older extensions (its "V3" response), which the connector converts to base64.
+Sources: https://docs.varialwallet.com/extension-varial-sdk/signing.md , `node_modules/@stellar/varial-sdk/src/signMessage.ts`
+
+**StrKey.** A `G...` address is base32 of a version byte (`6 << 3`), the 32-byte Ed25519 public key and a little-endian CRC16-XModem checksum. The server decodes and checks it before verifying a signature. Checked in tests: the SEP-53 test address decodes and its signatures verify, a changed checksum character is rejected, and freshly generated keys encode and decode back.

@@ -1,10 +1,10 @@
 # Issue drafts
 
-30 scoped issues, ready to open on GitHub. They are drafts so the maintainer can open them in batches, set complexity in the Drips dashboard and add the `Stellar Wave` label only once the repository is approved.
+32 scoped issues, ready to open on GitHub. They are drafts so the maintainer can open them in batches, set complexity in the Drips dashboard and add the `Stellar Wave` label only once the repository is approved.
 
-Complexity mix: 10 Trivial, 17 Medium, 3 High. 11 are marked good first issue.
+Complexity mix: 10 Trivial, 19 Medium, 3 High. 11 are marked good first issue.
 
-None of them involve signing, key handling or moving funds.
+None of them involve transaction signing, key handling or moving funds. Draft 28 touches only the SEP-53 sign-in message.
 
 The live SDEX and Classic pool adapters that drafts 1 and 2 originally described are now built, so those slots hold the next live-data tasks. Soroswap's API needs a key, so a Soroswap adapter is best proposed as an optional follow-up once Aquarius (draft 3) lands.
 
@@ -37,6 +37,8 @@ The live SDEX and Classic pool adapters that drafts 1 and 2 originally described
 | 25 | [Insight writer template with length limits and tests](25-insight-writer-template-with-length-limits-and-tests.md) | ai templates | Trivial | Yes |
 | 26 | [Countdown and single auto-retry for a rate-limited explanation](26-countdown-and-single-auto-retry-for-a-rate-limited-explanati.md) | ui states | Medium |  |
 | 27 | [Show cache age on cached explanations](27-show-cache-age-on-cached-explanations.md) | ui states | Trivial | Yes |
-| 28 | [Stellar Wallets Kit connector (read-only)](28-stellar-wallets-kit-connector-read-only.md) | wallet | Medium |  |
+| 28 | [Stellar Wallets Kit connector for sign-in](28-stellar-wallets-kit-connector-read-only.md) | wallet | Medium |  |
 | 29 | [Re-run the last route query when back online](29-re-run-the-last-route-query-when-back-online.md) | ui states | Medium |  |
 | 30 | [Show impact and fees on route cards on small screens](30-show-impact-and-fees-on-route-cards-on-small-screens.md) | ui | Trivial | Yes |
+| 31 | [Wallet sign-in stats on the admin overview](31-wallet-sign-in-stats-on-the-admin-overview.md) | admin | Medium |  |
+| 32 | [Sign out of every session from Settings](32-sign-out-of-every-session-from-settings.md) | wallet | Medium |  |

@@ -14,11 +14,11 @@ Out of scope: third-party services (Stellar networks, Horizon, RPC providers, ve
 
 ## What Tidemind promises today
 
-- The app never asks a wallet to sign anything and never handles private keys or seed phrases.
+- The app never asks a wallet to sign a transaction and never handles private keys or seed phrases. Sign-in asks the wallet to sign one plain-text SEP-53 message, which cannot be used as a transaction signature.
 - Provider keys such as `GROQ_API_KEY` live only in server environment variables. They are validated at startup, never logged, and never sent to the browser.
 - Model prompts carry only public market data. Wallet addresses and user identifiers are never sent to a model provider.
 - Model output is advisory. It cannot sign, move funds or change risk limits.
-- The database stores public keys only. The schema rejects anything that is not a well-formed `G...` key in `wallet_profiles`.
+- The database stores public keys only. The schema rejects anything that is not a well-formed `G...` key in `wallet_profiles` and `wallet_challenges`. Session tokens are stored as SHA-256 hashes.
 
 The full analysis is in [docs/threat-model.md](docs/threat-model.md).
 

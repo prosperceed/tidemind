@@ -17,13 +17,14 @@ Liquidity on Stellar is split across the Classic DEX orderbook (SDEX), Classic l
 | Insights | Liquidity gaps and anomalies from classical detectors, written up by the insight-writer agent | **Live** detectors on real data; AI text with template fallback |
 | Quoting agent | Spreads and inventory for thin pairs, clamped by user-set risk limits | Simulation console on live prices. The `risk-guard` Soroban contract can check quotes on-chain; wiring the console to it is Phase 5 |
 | Simulator | Backtests routes and strategies against a single-venue baseline | Current live pools replayed along a synthetic depth path; ledger replay is Phase 5 |
+| Wallet sign-in | The app opens only for a signed-in Stellar wallet: it signs one plain-text message (SEP-53), never a transaction | Done; sessions stored in Postgres, or in memory during development |
 | Admin console | Pause venues, pause AI, manage admins, audit log | Done, needs a database |
 
 Two AI agents run on this data, through `packages/ai`: **route-explainer** says why a route won, and **insight-writer** turns detector findings into short alerts. Both are schema-validated, cached, rate limited and fall back to deterministic templates. They never sign, never move funds and never change risk limits. See [docs/ai.md](docs/ai.md).
 
 ## Run it in two minutes
 
-You need Node 22.12+ (24 recommended) and pnpm 12. No API keys, database or wallet are required.
+You need Node 22.12+ (24 recommended), pnpm 12, and the Freighter (now Varial) browser extension to sign in to the app. No API keys or database are required.
 
 ```bash
 pnpm bootstrap
@@ -33,14 +34,17 @@ pnpm bootstrap
 pnpm dev
 ```
 
-Open http://localhost:3000. `pnpm bootstrap` installs dependencies and creates `.env` from `.env.example`. The defaults read live mainnet data from a public Horizon (no key needed) and use the deterministic mock AI provider. To work fully offline, set `TIDEMIND_DATA_SOURCE=fixture`.
+Open http://localhost:3000 and click **Sign in with wallet** on any app screen. `pnpm bootstrap` installs dependencies and creates `.env` from `.env.example`. The defaults read live mainnet data from a public Horizon (no key needed) and use the deterministic mock AI provider. To work fully offline, set `TIDEMIND_DATA_SOURCE=fixture`.
 
 Optional extras:
 
 - **Hosted AI:** set `GROQ_API_KEY` in `.env`. The model IDs in `.env.example` are suggestions; check Groq's model list. The Route Explorer switches to Groq automatically and falls back to the template if Groq is rate limited.
 - **Local AI:** run [Ollama](https://ollama.com), then set `OLLAMA_BASE_URL` and the two `OLLAMA_MODEL_*` variables.
-- **Wallet:** install the Freighter (now Varial) extension and click Connect wallet. The connection is read-only. Settings shows your real balances, read in the browser straight from Horizon; your key is never sent to Tidemind.
-- **Database:** set `DATABASE_URL` to a Neon connection string, then run `pnpm db:migrate` and `pnpm db:seed`. The app does not read the database yet.
+- **Database:** set `DATABASE_URL` to a Neon connection string, then run `pnpm db:migrate`. Wallet sign-ins and the admin console then live in Postgres; without it, development keeps sign-ins in memory. `pnpm db:seed` loads the fixture catalog.
+
+Sign-in asks the wallet to sign one message that names this site and a one-time code. It is not a transaction and cannot move funds. Tidemind stores your public key and sign-in times, never a secret key. Settings shows your real balances, read in the browser straight from Horizon. See [docs/wallet-sign-in.md](docs/wallet-sign-in.md).
+
+After editing `.env`, restart `pnpm dev`. `apps/web/.env` is a link to the root `.env`, and Next's file watcher does not see changes made through the link.
 
 ## Checks
 

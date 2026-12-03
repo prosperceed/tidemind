@@ -7,7 +7,7 @@ Thanks for helping. This page tells you how to get set up, how work is assigned,
 - **Wait for assignment.** Comment on an issue to ask for it, then wait until a maintainer assigns you. One open issue per person at a time unless a maintainer says otherwise.
 - **Our review promise.** Maintainers respond to every PR and issue comment within 48 hours, usually sooner. If you have heard nothing after 48 hours, ping the maintainer in the PR.
 - **Keep scope tight.** A PR solves the issue it links and nothing else. Spot something unrelated? Open an issue.
-- **No fund movement.** Early issues never sign transactions, handle keys or move funds. If a change looks like it needs to, stop and ask in the issue.
+- **No fund movement.** Early issues never sign transactions, handle keys or move funds. The only thing a wallet signs is the SEP-53 sign-in message. If a change looks like it needs more, stop and ask in the issue.
 - **Be honest about data.** Mock data must be labelled as mock in the UI and docs. Never present fixtures as market data.
 - **Submit work you understand and have tested.** Low-effort or untested generated code is closed without review.
 
@@ -21,7 +21,7 @@ pnpm bootstrap
 pnpm dev
 ```
 
-Node 22.12+ and pnpm 12. Nothing else is required. The default `.env` reads live mainnet data from a public Horizon; set `TIDEMIND_DATA_SOURCE=fixture` to work offline. Tests never touch the network: they replay recorded Horizon responses from `apps/web/test/fixtures/horizon`. See the README for optional Groq, Ollama, wallet and database setup.
+Node 22.12+ and pnpm 12, plus the Freighter (now Varial) browser extension to sign in to the app locally; without `DATABASE_URL`, sign-ins live in memory. Tests need no wallet. Restart `pnpm dev` after editing `.env`. The default `.env` reads live mainnet data from a public Horizon; set `TIDEMIND_DATA_SOURCE=fixture` to work offline. Tests never touch the network: they replay recorded Horizon responses from `apps/web/test/fixtures/horizon`. See the README for optional Groq, Ollama, wallet and database setup.
 
 ## Branches and commits
 

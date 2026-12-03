@@ -2,6 +2,12 @@
 
 All endpoints live under `/api`. Schemas are in `packages/schemas`; `endpoints.ts` is the source of truth and this page summarizes it. Use `@tidemind/sdk` rather than calling endpoints by hand: it validates every response.
 
+## Access
+
+Every endpoint below needs a signed-in wallet (the `tm_wallet_session` cookie from [wallet sign-in](wallet-sign-in.md)) except `/api/health`, `/api/network` and the `/api/auth/*` endpoints, which are public, and `/api/admin/*`, which checks the admin session. Without a session, a wallet-only endpoint answers `401 UNAUTHORIZED`. The rule lives in `endpointAccess` in `packages/schemas/src/endpoints.ts`; new endpoints are wallet-only unless added to the public list.
+
+## Network
+
 Every endpoint accepts `?network=testnet|mainnet` (default `mainnet`). With `TIDEMIND_DATA_SOURCE=live`, mainnet market endpoints serve live Horizon data and testnet serves fixtures, because testnet has no real markets.
 
 ## Envelope
@@ -32,10 +38,10 @@ Codes are stable. Clients branch on them, so they are never renamed; new codes a
 | `UPSTREAM_UNAVAILABLE` | 502 | Live market data could not be loaded from Horizon at all. Partial failures instead mark the affected venue `degraded` |
 | `AI_UNAVAILABLE` | 503 | Reserved; AI failures normally return a template fallback instead |
 | `INTERNAL_ERROR` | 500 | Bug on our side, including output that failed the response schema |
-| `UNAUTHORIZED` | 401 | No valid admin session |
+| `UNAUTHORIZED` | 401 | No valid wallet session (app endpoints) or admin session (admin endpoints), or a sign-in signature that does not verify |
 | `FORBIDDEN` | 403 | Signed in, but the role is too low, the request is cross-site, or a temporary password must be changed first |
 | `CONFLICT` | 409 | The change clashes with existing state, for example a duplicate admin email |
-| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console without a database |
+| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console, or wallet sign-in in production, without a database |
 
 The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 
@@ -43,6 +49,10 @@ The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 
 | Method | Path | Input | Returns |
 | --- | --- | --- | --- |
+| POST | `/api/auth/wallet/challenge` | `{ address, network? }` | `{ challengeId, message, expiresAt }`: a one-time message for the wallet to sign. Public, same-origin only, 20 per minute per client |
+| POST | `/api/auth/wallet/verify` | `{ challengeId, address, signature }` | The new session, and the session cookie. `signature` is the wallet's base64 SEP-53 signature. Public, same-origin only, 20 per minute per client |
+| GET | `/api/auth/session` | | `{ session }`: the signed-in wallet, or `null` |
+| POST | `/api/auth/signout` | `{}` | Ends the session and clears the cookie |
 | GET | `/api/health` | | Status, data source, AI provider order, cache kind |
 | GET | `/api/network` | `network` | Passphrase, Horizon and RPC URLs (null when not configured) |
 | GET | `/api/assets` | | Asset list |

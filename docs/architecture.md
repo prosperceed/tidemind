@@ -8,13 +8,16 @@ Tidemind is a pnpm monorepo with one Next.js app and a few small packages. The r
 flowchart LR
   subgraph Browser
     UI[Screens<br/>apps/web/features] --> SDK[@tidemind/sdk<br/>typed client]
-    Wallet[Wallet connector<br/>read-only] -. balances, read directly .-> HorizonB[(Horizon)]
+    Gate[Wallet gate<br/>sign-in screen] --> UI
+    Wallet[Wallet connector<br/>connect, sign message] -. balances, read directly .-> HorizonB[(Horizon)]
+    Wallet -. SEP-53 signature .-> Gate
   end
 
   SDK -- "HTTPS /api/*<br/>Zod-validated envelope" --> Handlers
 
   subgraph Server [Next.js route handlers]
-    Handlers[defineHandler<br/>validate in, validate out] --> Services[Services<br/>market, routing, insights,<br/>simulator, quoting]
+    Handlers[defineHandler<br/>access rule, validate in, validate out] --> Services
+    Handlers --> Auth[Wallet sessions<br/>challenge, verify, cookie][Services<br/>market, routing, insights,<br/>simulator, quoting]
     Handlers --> AI[@tidemind/ai<br/>route-explainer, insight-writer]
     Handlers --> Admin[Admin console<br/>sessions, roles, audit]
     Services --> Snapshot[Market snapshot<br/>per network]
@@ -28,6 +31,7 @@ flowchart LR
   Live -. open issues .-> Soroban[(Soroban AMMs<br/>Aquarius, Soroswap,<br/>Phoenix, Comet)]
   AI --> Chain[ProviderChain] --> Groq[Groq] & Ollama[Ollama] & Mock[Mock]
   Admin --> DB[(Neon Postgres<br/>@tidemind/db)]
+  Auth --> DB
 ```
 
 ## Layers
@@ -36,7 +40,9 @@ flowchart LR
 
 **Envelope.** Successful responses look like `{ ok: true, data, meta }`, where `meta` carries `requestId`, `generatedAt`, `network` and `source` (`fixture`, `live` or `mixed`). Failures look like `{ ok: false, error: { code, message, requestId, details?, retryAfterSeconds? } }` with stable codes. See [api.md](api.md).
 
-**Route handlers: `apps/web/app/api`.** Each handler is a few lines wrapped in `defineHandler`, which validates the query or body, assigns a request id, validates the handler's output against the response schema before sending it, and maps thrown `ApiFailure`s to the error envelope. Unexpected errors become `INTERNAL_ERROR` without leaking details.
+**Access.** App screens and their endpoints need a signed-in wallet. `endpointAccess` in `endpoints.ts` marks each endpoint `public`, `wallet` or `admin`, and `defineHandler` refuses wallet-only calls without a valid `tm_wallet_session` cookie. In the browser, `WalletGate` in the `(app)` layout shows the sign-in screen until the session check passes. See [wallet-sign-in.md](wallet-sign-in.md).
+
+**Route handlers: `apps/web/app/api`.** Each handler is a few lines wrapped in `defineHandler`, which checks access, validates the query or body, assigns a request id, validates the handler's output against the response schema before sending it, and maps thrown `ApiFailure`s to the error envelope. Unexpected errors become `INTERNAL_ERROR` without leaking details.
 
 **Services: `apps/web/server/data/services`.** Pure functions over a `MarketSnapshot`: venue and pool listings, pair health, gap detectors, insights, the backtest and the quoting simulation. They never fetch; the snapshot loader does that once per request.
 
@@ -72,6 +78,8 @@ Admin venue overrides (`venue_overrides`) replace an adapter's status in the sna
 **Router (fixture grade): `server/data/router/fixture-router.ts`.** Enumerates simple paths up to `maxHops`, prices each with the adapters, then tries two-way splits across paths that share no pool. Routes are ranked by output; each carries fees, impact, minimum received and warnings. This is good enough to make the UI honest and testable, and is replaced by the Phase 3 engine.
 
 **AI: `packages/ai`.** Providers, a fallback chain, a cache, versioned prompts and agents. Only route handlers import it. See [ai.md](ai.md).
+
+**Server env: `apps/web/server/env.ts`.** Parsed with Zod and cached against the values it read, so when `next dev` reloads `.env`, the market context, AI runtime and wallet store are rebuilt from the new values without a restart.
 
 **Frontend: `apps/web`.** Pages are server components that render a header and one client "view" per screen. Views fetch with `useApiQuery` or `useApiAction`, which wrap the SDK, keep the last good data on screen during refetches and errors, and expose explicit loading, error and offline states. Network choice lives in browser storage and is sent as `?network=`.
 
