@@ -177,7 +177,7 @@ export function UsersView() {
         {!rows ? (
           users.status === "error" ? <ApiErrorState error={users.error} onRetry={users.refetch} /> : <SkeletonRows rows={5} className="p-4" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <caption className="sr-only">{t("admin.users.title")}</caption>
               <thead>

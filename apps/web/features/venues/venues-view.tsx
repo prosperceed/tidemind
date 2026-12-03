@@ -209,7 +209,7 @@ type PoolTableProps = {
 function PoolTable({ pools, sort, order, onSort, loading }: PoolTableProps) {
   const header = { sort, order, onSort };
   return (
-    <div className={cn("overflow-x-auto", loading && "opacity-60 transition-opacity")}>
+    <div className={cn("relative overflow-x-auto", loading && "opacity-60 transition-opacity")}>
       <table className="w-full min-w-[860px] text-left text-sm">
         <caption className="sr-only">{t("venues.poolTable")}</caption>
         <thead>

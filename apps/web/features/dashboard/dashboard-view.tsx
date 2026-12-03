@@ -90,7 +90,7 @@ function Totals({ data }: { data: MarketOverview }) {
 function PairTable({ pairs, selected, onSelect }: { pairs: PairHealth[]; selected: string | null; onSelect: (id: string) => void }) {
   const maxDepth = Math.max(...pairs.map((pair) => pair.depthUsd2pct), 1);
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm">
         <caption className="sr-only">{t("dashboard.depthByPair")}</caption>
         <thead>

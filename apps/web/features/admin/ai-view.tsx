@@ -221,7 +221,7 @@ export function AdminAiView() {
             {data.recentRequests.length === 0 ? (
               <p className="px-4 py-8 text-center text-xs text-fg-faint">{t("admin.ai.recentEmpty")}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-2xs text-fg-faint">

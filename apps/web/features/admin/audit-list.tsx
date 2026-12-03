@@ -44,7 +44,7 @@ function details(entry: AuditEntry): string {
 /** Audit entries as a table. `compact` keeps only time, action and actor for the overview panel. */
 export function AuditList({ entries, compact = false }: { entries: AuditEntry[]; compact?: boolean }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className={cn("w-full text-left text-xs", !compact && "min-w-[760px]")}>
         <caption className="sr-only">{t("admin.audit.title")}</caption>
         <thead>

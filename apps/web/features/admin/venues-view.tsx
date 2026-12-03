@@ -126,7 +126,7 @@ export function AdminVenuesView() {
         {!rows ? (
           venues.status === "error" ? <ApiErrorState error={venues.error} onRetry={venues.refetch} /> : <SkeletonRows rows={6} className="p-4" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <caption className="sr-only">{t("admin.venues.title")}</caption>
               <thead>

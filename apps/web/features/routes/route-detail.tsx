@@ -69,7 +69,7 @@ export function RouteDetail({ route, quote, assets }: RouteDetailProps) {
           <h3 id="route-hops" className="mb-2 text-xs font-medium text-fg-muted">
             {t("routes.hopsTable")}
           </h3>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[320px] text-left text-xs">
               <thead>
                 <tr className="border-b border-line text-2xs text-fg-faint">
