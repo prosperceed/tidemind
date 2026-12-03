@@ -37,6 +37,17 @@ Node 22.12+ and pnpm 12, plus the Freighter (now Varial) browser extension to si
 4. Add tests with your change: unit tests for logic and schemas, component tests for UI, API tests for route handlers, eval cases for prompt changes.
 5. Keep PRs under about 400 changed lines when you can. Split bigger work and say so in the issue.
 
+### How a pull request gets merged
+
+`main` is protected. Every change lands through a pull request, and a PR can merge only when all of these hold:
+
+1. **CI is green**: both the `Lint, typecheck, test, build` and `Soroban contracts` jobs pass on the latest commit, and the branch is up to date with `main` (use **Update branch**).
+2. **Copilot has reviewed it.** Copilot reviews every PR automatically, and again on each push, against the linked issue's acceptance criteria and the rules in `.github/copilot-instructions.md`. Address its comments or reply with why they do not apply.
+3. **The maintainer approved it.** Approval comes from the code owner (`.github/CODEOWNERS`). New commits after an approval dismiss it, so the latest push must be the approved one.
+4. **Every review thread is resolved.**
+
+PRs are squash-merged, so the PR title becomes the commit message: write it as a conventional commit. The branch is deleted after merge. For a first-time or outside contributor, CI runs once a maintainer approves the workflow run.
+
 A maintainer reviews within 48 hours. Expect concrete comments; we approve once they are resolved and CI is green.
 
 ## Code standards
