@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { EndpointBody, EndpointName, EndpointQuery, EndpointResponse, ResponseMeta } from "@tidemind/schemas";
+import { endpointAccess, type EndpointBody, type EndpointName, type EndpointQuery, type EndpointResponse, type ResponseMeta } from "@tidemind/schemas";
 import { createTidemindClient, TidemindApiError, type CallOptions } from "@tidemind/sdk";
 import { usePreferences } from "@/lib/preferences";
+import { walletSessionEnded } from "@/lib/wallet/store";
 
 export type ApiState<T> =
   | { status: "loading"; data: T | null; meta: ResponseMeta | null; error: null }
@@ -21,6 +22,11 @@ function toApiError(error: unknown): TidemindApiError {
   return error instanceof TidemindApiError
     ? error
     : new TidemindApiError({ code: "INTERNAL_ERROR", message: error instanceof Error ? error.message : "Unknown error" });
+}
+
+/** A wallet-gated call that comes back UNAUTHORIZED means the session ended: show sign-in again. */
+function noticeSessionEnd(name: EndpointName, error: TidemindApiError) {
+  if (error.code === "UNAUTHORIZED" && endpointAccess(name) === "wallet") walletSessionEnded();
 }
 
 export function useClient() {
@@ -49,6 +55,7 @@ export function useApiQuery<N extends EndpointName>(name: N, query?: EndpointQue
       .catch((error: unknown) => {
         const apiError = toApiError(error);
         if (apiError.code === "ABORTED") return;
+        noticeSessionEnd(name, apiError);
         setSettled((previous) => ({ key, data: previous.data, meta: previous.meta, error: apiError }));
       });
     return () => controller.abort();
@@ -93,6 +100,7 @@ export function useApiAction<N extends EndpointName>(name: N) {
         return result.data;
       } catch (error) {
         const apiError = toApiError(error);
+        noticeSessionEnd(name, apiError);
         if (apiError.code !== "ABORTED" && !controller.signal.aborted) {
           setState((previous) => ({ status: "error", data: previous.data, meta: previous.meta, error: apiError }));
         }

@@ -19,7 +19,7 @@ import { POST as explain } from "@/app/api/ai/explain-route/route";
 import { MemoryAdminStore } from "@/server/admin/memory-store";
 import { setAdminStoreForTests } from "@/server/admin/registry";
 import { invalidateRuntimeCaches } from "@/server/admin/runtime";
-import { expectOk, readEnvelope } from "../helpers";
+import { TEST_WALLET_COOKIE, expectOk, readEnvelope } from "../helpers";
 
 const ORIGIN = "http://localhost:3000";
 const PASSWORD = "correct horse battery 42";
@@ -31,7 +31,8 @@ type Handler = (request: Request) => Promise<Response>;
 function request(path: string, init: { method?: string; body?: unknown; cookie?: string; origin?: string | null; ip?: string } = {}) {
   const headers: Record<string, string> = { host: "localhost:3000", "x-forwarded-for": init.ip ?? "10.1.0.1" };
   if (init.origin !== null) headers.origin = init.origin ?? ORIGIN;
-  if (init.cookie) headers.cookie = init.cookie;
+  // Admin endpoints ignore the wallet cookie; the public endpoints these tests call need it.
+  headers.cookie = init.cookie ? `${init.cookie}; ${TEST_WALLET_COOKIE}` : TEST_WALLET_COOKIE;
   if (init.body !== undefined) headers["content-type"] = "application/json";
   return new Request(`${ORIGIN}${path}`, {
     method: init.method ?? (init.body === undefined ? "GET" : "POST"),

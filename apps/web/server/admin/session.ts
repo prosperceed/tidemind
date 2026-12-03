@@ -3,6 +3,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { ADMIN_ROLE_RANK, type AdminMe, type AdminRole, type AdminUser } from "@tidemind/schemas";
 import { getServerEnv } from "../env";
 import { ApiFailure } from "../http/errors";
+import { assertSameOrigin, readCookie } from "../http/origin";
+
+export { assertSameOrigin };
 import { getAdminStore } from "./registry";
 import type { AdminStore, AdminUserRecord, SessionRecord } from "./store";
 
@@ -56,13 +59,7 @@ export function clearedSessionCookie(): string {
 }
 
 export function readSessionToken(request: Request): string | null {
-  const header = request.headers.get("cookie");
-  if (!header) return null;
-  for (const part of header.split(";")) {
-    const [name, ...rest] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return rest.join("=") || null;
-  }
-  return null;
+  return readCookie(request, SESSION_COOKIE);
 }
 
 export async function requireStore(): Promise<AdminStore> {
@@ -71,25 +68,6 @@ export async function requireStore(): Promise<AdminStore> {
     throw new ApiFailure("NOT_CONFIGURED", "The admin area needs a database. Set DATABASE_URL, run pnpm db:migrate, then pnpm admin:create.");
   }
   return store;
-}
-
-/**
- * Rejects cross-site writes. Browsers always send Origin on fetch POSTs, and
- * the session cookie is SameSite=Strict, so this is a second, explicit check.
- */
-export function assertSameOrigin(request: Request): void {
-  if (request.method === "GET" || request.method === "HEAD") return;
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  let originHost: string | null = null;
-  try {
-    originHost = origin ? new URL(origin).host : null;
-  } catch {
-    originHost = null;
-  }
-  if (!originHost || !host || originHost !== host) {
-    throw new ApiFailure("FORBIDDEN", "Cross-site request blocked");
-  }
 }
 
 /** Resolves the signed-in admin from the session cookie, or throws UNAUTHORIZED. */

@@ -1,4 +1,5 @@
 import {
+  endpointAccess,
   endpoints,
   HTTP_STATUS_BY_CODE,
   NetworkSchema,
@@ -13,6 +14,7 @@ import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { ApiFailure, zodDetails } from "./errors";
 import type { RateLimitDecision } from "./rate-limit";
+import { requireWallet } from "../wallet/session";
 
 type Endpoint<N extends EndpointName> = (typeof endpoints)[N];
 type ParsedQuery<N extends EndpointName> = Endpoint<N> extends { query: z.ZodType } ? z.output<Endpoint<N>["query"]> : undefined;
@@ -79,8 +81,9 @@ async function readJson(request: Request): Promise<unknown> {
 
 /**
  * Wraps a route handler with the shared contract: request validation from the
- * endpoint registry, a request id, the response envelope, output validation
- * and stable error codes. Handlers only return data.
+ * endpoint registry, a request id, the response envelope, output validation,
+ * stable error codes and the access rule from endpointAccess: every endpoint
+ * that is not public or admin needs a signed-in wallet. Handlers only return data.
  */
 export function defineHandler<N extends EndpointName>(
   name: N,
@@ -88,6 +91,7 @@ export function defineHandler<N extends EndpointName>(
   options: HandlerOptions = {},
 ): (request: Request) => Promise<Response> {
   const endpoint: Endpoint<N> = endpoints[name];
+  const needsWallet = endpointAccess(name) === "wallet";
 
   return async (request: Request) => {
     const requestId = crypto.randomUUID();
@@ -104,6 +108,8 @@ export function defineHandler<N extends EndpointName>(
           });
         }
       }
+
+      if (needsWallet) await requireWallet(request);
 
       const params = Object.fromEntries(new URL(request.url).searchParams);
       const network = parseWith(NetworkSchema.default("mainnet"), params.network, "network");

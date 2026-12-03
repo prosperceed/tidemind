@@ -1,7 +1,7 @@
 "use client";
 
-import { useId } from "react";
-import { AlertTriangle, Info, Unplug, Wallet } from "lucide-react";
+import { useId, useState } from "react";
+import { AlertTriangle, Info, LogOut } from "lucide-react";
 import { NetworkSwitch } from "@/components/layout/network-switch";
 import { ApiErrorState } from "@/components/states/api-error";
 import { DataSourceBadge } from "@/components/states/data-source-badge";
@@ -11,10 +11,12 @@ import { Field, Select } from "@/components/ui/field";
 import { Panel } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
 import { SkeletonRows } from "@/components/ui/skeleton";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { useApiQuery } from "@/lib/api/use-api";
+import { formatDate, formatTime } from "@/lib/format";
 import { locales, t, type Locale } from "@/lib/i18n";
 import { setPreferences, usePreferences } from "@/lib/preferences";
-import { connectWallet, disconnectWallet, useWallet, walletConnectorName } from "@/lib/wallet/store";
+import { signOutWallet, useWallet } from "@/lib/wallet/store";
 import { WalletBalances } from "./wallet-balances";
 
 export function SettingsView() {
@@ -85,52 +87,49 @@ function WalletPanel() {
   const wallet = useWallet();
   const { network } = usePreferences();
   const info = useApiQuery("network", { network });
+  const [signingOut, setSigningOut] = useState(false);
+  if (wallet.status !== "signed-in") return null;
+
   const horizonUrl = info.data?.horizonUrl ?? null;
-  const walletNetwork = wallet.status === "connected" ? wallet.session.walletNetwork : null;
-  const mismatch = walletNetwork !== null && walletNetwork.toLowerCase() !== network;
+  const { session, walletNetwork } = wallet;
+  const mismatch = walletNetwork !== null && walletNetwork.toLowerCase() !== (network === "mainnet" ? "public" : "testnet");
 
   return (
     <Panel id="wallet" title={t("settings.walletTitle")} description={t("settings.walletHint")}>
-      {wallet.status === "connected" ? (
-        <div className="space-y-3">
-          <dl>
-            <Row label={t("wallet.address")}>{wallet.session.address}</Row>
-            <Row label={t("wallet.walletNetwork")}>{walletNetwork ?? t("common.none")}</Row>
-          </dl>
-          {horizonUrl ? <WalletBalances address={wallet.session.address} horizonUrl={horizonUrl} /> : null}
-          {mismatch ? (
-            <p role="status" className="flex gap-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-2xs text-warning">
-              <AlertTriangle aria-hidden className="mt-0.5 size-3 shrink-0" />
-              {t("wallet.networkMismatch", { wallet: walletNetwork ?? "", app: network })}
-            </p>
-          ) : null}
-          <Button size="sm" onClick={disconnectWallet} icon={<Unplug aria-hidden className="size-3.5" />}>
-            {t("wallet.disconnect")}
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <Button onClick={connectWallet} loading={wallet.status === "connecting"} icon={<Wallet aria-hidden className="size-4" />}>
-              {wallet.status === "connecting" ? t("wallet.connecting") : t("wallet.connect")}
-            </Button>
-            <span className="text-2xs text-fg-faint">{walletConnectorName}</span>
-          </div>
-          {wallet.status === "error" ? (
-            <p role="alert" className="rounded-md border border-negative/25 bg-negative-soft px-3 py-2 text-2xs leading-relaxed text-negative">
-              {wallet.error === "not-installed" ? (
-                <>
-                  <span className="font-medium">{t("wallet.notInstalledTitle")}.</span> {t("wallet.notInstalledBody")}
-                </>
-              ) : wallet.error === "rejected" ? (
-                t("wallet.rejected")
-              ) : (
-                t("states.errorBody")
-              )}
-            </p>
-          ) : null}
-        </div>
-      )}
+      <div className="space-y-3">
+        <dl>
+          <Row label={t("wallet.address")}>
+            <span className="num break-all">{session.address}</span>
+          </Row>
+          {walletNetwork ? <Row label={t("wallet.walletNetwork")}>{walletNetwork}</Row> : null}
+          <Row label={t("wallet.signedInAt")}>
+            <RelativeTime iso={session.signedInAt} />
+          </Row>
+          <Row label={t("wallet.sessionExpires")}>
+            <time dateTime={session.expiresAt} className="num">
+              {formatDate(session.expiresAt)}, {formatTime(session.expiresAt)}
+            </time>
+          </Row>
+        </dl>
+        {horizonUrl ? <WalletBalances address={session.address} horizonUrl={horizonUrl} /> : null}
+        {mismatch ? (
+          <p role="status" className="flex gap-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-2xs text-warning">
+            <AlertTriangle aria-hidden className="mt-0.5 size-3 shrink-0" />
+            {t("wallet.networkMismatch", { wallet: walletNetwork ?? "", app: network })}
+          </p>
+        ) : null}
+        <Button
+          size="sm"
+          loading={signingOut}
+          onClick={() => {
+            setSigningOut(true);
+            void signOutWallet();
+          }}
+          icon={<LogOut aria-hidden className="size-3.5" />}
+        >
+          {t("wallet.disconnect")}
+        </Button>
+      </div>
       <p className="mt-4 flex gap-2 text-2xs leading-relaxed text-fg-faint">
         <Info aria-hidden className="mt-0.5 size-3 shrink-0" />
         {t("wallet.readOnly")}

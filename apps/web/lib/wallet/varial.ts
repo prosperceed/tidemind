@@ -1,4 +1,4 @@
-import { WalletError, assertAccountId, type WalletConnector, type WalletSession } from "./connector";
+import { WalletError, assertAccountId, bytesToBase64, type WalletConnection, type WalletConnector } from "./connector";
 
 type ApiErrorShape = { message?: string } | undefined;
 
@@ -8,13 +8,13 @@ function failed(error: ApiErrorShape): boolean {
 
 /**
  * Freighter, now renamed Varial, through @stellar/varial-sdk. The SDK is
- * loaded only when the user clicks connect, so it never weighs on page load.
+ * loaded only when the user clicks sign in, so it never weighs on page load.
  */
 export class VarialConnector implements WalletConnector {
   readonly id = "varial";
   readonly name = "Freighter (Varial)";
 
-  async connect(): Promise<WalletSession> {
+  async connect(): Promise<WalletConnection> {
     const sdk = await import("@stellar/varial-sdk");
 
     const connection = await sdk.isConnected();
@@ -33,6 +33,19 @@ export class VarialConnector implements WalletConnector {
       address: assertAccountId(access.address),
       walletNetwork: failed(network.error) ? null : network.network || null,
     };
+  }
+
+  async signMessage(message: string, address: string): Promise<string> {
+    const sdk = await import("@stellar/varial-sdk");
+    const result = await sdk.signMessage(message, { address });
+    if (failed(result.error) || !result.signedMessage) {
+      throw new WalletError("rejected", "The wallet declined to sign the sign-in message");
+    }
+    if (result.signerAddress && result.signerAddress !== address) {
+      throw new WalletError("wrong-account", "The wallet signed with a different account");
+    }
+    // Current extensions return base64; older ones returned raw bytes.
+    return typeof result.signedMessage === "string" ? result.signedMessage : bytesToBase64(new Uint8Array(result.signedMessage));
   }
 
   async disconnect(): Promise<void> {

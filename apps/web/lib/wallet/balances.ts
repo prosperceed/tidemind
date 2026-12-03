@@ -16,8 +16,8 @@ export type WalletBalance = { code: string; issuer: string | null; amount: numbe
 
 /**
  * Reads balances for a public key straight from the network's Horizon, in the
- * browser. The key goes only to Horizon, which already serves all chain data
- * publicly; it is never sent to the Tidemind API or to any model provider.
+ * browser, so the Tidemind API never fetches or stores them. The key is never
+ * sent to a model provider.
  * Returns null when the account does not exist on that network (unfunded).
  */
 export async function fetchBalances(horizonUrl: string, accountId: string, signal?: AbortSignal): Promise<WalletBalance[] | null> {

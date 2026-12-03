@@ -1,20 +1,26 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { WalletError, type WalletConnector, type WalletErrorCode, type WalletSession } from "./connector";
+import type { Network, WalletSession } from "@tidemind/schemas";
+import { createTidemindClient, TidemindApiError } from "@tidemind/sdk";
+import { WalletError, type WalletConnector, type WalletErrorCode } from "./connector";
 import { VarialConnector } from "./varial";
 
+export type SignInStep = "connect" | "sign" | "verify";
+
 export type WalletState =
-  | { status: "disconnected"; session: null; error: null }
-  | { status: "connecting"; session: null; error: null }
-  | { status: "connected"; session: WalletSession; error: null }
-  | { status: "error"; session: null; error: WalletErrorCode };
+  | { status: "checking" }
+  | { status: "signed-out"; error: WalletErrorCode | null }
+  | { status: "signing-in"; step: SignInStep }
+  | { status: "signed-in"; session: WalletSession; walletNetwork: string | null };
 
-const DISCONNECTED: WalletState = { status: "disconnected", session: null, error: null };
+const CHECKING: WalletState = { status: "checking" };
 
-let state: WalletState = DISCONNECTED;
+let state: WalletState = CHECKING;
+let loaded = false;
 const listeners = new Set<() => void>();
 const connector: WalletConnector = new VarialConnector();
+const client = createTidemindClient();
 
 function emit(next: WalletState) {
   state = next;
@@ -26,29 +32,68 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/**
- * The public key is held in memory only, for this tab. It is never written to
- * storage, sent to the Tidemind API, or included in any AI prompt.
- */
-export async function connectWallet(): Promise<void> {
-  emit({ status: "connecting", session: null, error: null });
+function errorCode(error: unknown): WalletErrorCode {
+  if (error instanceof WalletError) return error.code;
+  if (error instanceof TidemindApiError) {
+    if (error.code === "NOT_CONFIGURED") return "not-configured";
+    if (error.code === "UNAUTHORIZED") return "verify-failed";
+  }
+  return "unknown";
+}
+
+/** Reads the server session once per page load. Safe to call from every mount. */
+export async function loadWalletSession(): Promise<void> {
+  if (loaded) return;
+  loaded = true;
   try {
-    emit({ status: "connected", session: await connector.connect(), error: null });
-  } catch (error) {
-    emit({ status: "error", session: null, error: error instanceof WalletError ? error.code : "unknown" });
+    const { data } = await client.call("walletSession");
+    emit(data.session ? { status: "signed-in", session: data.session, walletNetwork: null } : { status: "signed-out", error: null });
+  } catch {
+    emit({ status: "signed-out", error: null });
   }
 }
 
-export async function disconnectWallet(): Promise<void> {
+/**
+ * Wallet sign-in: connect, ask the server for a one-time message, have the
+ * wallet sign it (SEP-53, never a transaction), then let the server verify
+ * the signature and set an HttpOnly session cookie.
+ */
+export async function signInWithWallet(network: Network): Promise<void> {
+  emit({ status: "signing-in", step: "connect" });
   try {
-    await connector.disconnect();
-  } finally {
-    emit(DISCONNECTED);
+    const connection = await connector.connect();
+    const { data: challenge } = await client.call("walletChallenge", { body: { address: connection.address, network } });
+    emit({ status: "signing-in", step: "sign" });
+    const signature = await connector.signMessage(challenge.message, connection.address);
+    emit({ status: "signing-in", step: "verify" });
+    const { data: session } = await client.call("walletVerify", {
+      body: { challengeId: challenge.challengeId, address: connection.address, signature },
+    });
+    emit({ status: "signed-in", session, walletNetwork: connection.walletNetwork });
+  } catch (error) {
+    emit({ status: "signed-out", error: errorCode(error) });
   }
+}
+
+/** Ends the server session, then lets the extension forget this site in the background. */
+export async function signOutWallet(): Promise<void> {
+  try {
+    await client.call("walletSignOut", { body: {} });
+  } catch {
+    // The cookie is HttpOnly; if the call failed, the next session check shows the truth.
+  } finally {
+    emit({ status: "signed-out", error: null });
+  }
+  void connector.disconnect().catch(() => undefined);
+}
+
+/** Called when the API says the wallet session ended, so the sign-in screen comes back. */
+export function walletSessionEnded(): void {
+  if (state.status === "signed-in") emit({ status: "signed-out", error: null });
 }
 
 export function useWallet(): WalletState {
-  return useSyncExternalStore(subscribe, () => state, () => DISCONNECTED);
+  return useSyncExternalStore(subscribe, () => state, () => CHECKING);
 }
 
 export const walletConnectorName = connector.name;

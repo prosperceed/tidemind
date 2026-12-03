@@ -61,14 +61,14 @@
     "mainnet": "Mainnet"
   },
   "wallet": {
-    "connect": "Connect wallet",
-    "connecting": "Connecting",
-    "disconnect": "Disconnect",
-    "connected": "Connected",
-    "readOnly": "Read-only. Tidemind never asks your wallet to sign anything in this version.",
+    "connect": "Sign in with wallet",
+    "connecting": "Signing in",
+    "disconnect": "Sign out",
+    "connected": "Signed in",
+    "readOnly": "Sign-in signs one plain-text message. Tidemind never asks your wallet to sign a transaction.",
     "notInstalledTitle": "Wallet extension not found",
     "notInstalledBody": "Install the Freighter (now Varial) browser extension, then try again.",
-    "rejected": "The wallet declined the connection request.",
+    "rejected": "The wallet declined the request. Nothing was signed.",
     "networkMismatch": "Your wallet is on {wallet}, but Tidemind is set to {app}.",
     "address": "Public key",
     "walletNetwork": "Wallet network",
@@ -77,7 +77,15 @@
     "balance": "Balance",
     "unfunded": "This account does not exist on this network yet. It needs a minimum XLM balance to be created.",
     "balancesError": "Could not load balances from Horizon. Try again in a moment.",
-    "balancesSource": "Read directly from {host} in your browser. Your key is never sent to Tidemind."
+    "balancesSource": "Read directly from {host} in your browser. Tidemind's server never fetches or stores your balances.",
+    "wrongAccount": "The wallet signed with a different account than the one it connected. Switch accounts and try again.",
+    "verifyFailed": "That signature could not be verified, or the request expired. Try again.",
+    "notConfigured": "Wallet sign-in is not available on this server yet: it needs a database.",
+    "unknownError": "Sign-in did not finish. Check the wallet extension and try again.",
+    "signedInAs": "Signed in as {address}",
+    "sessionExpires": "Session ends",
+    "signedInAt": "Signed in",
+    "storedIn": "Session storage"
   },
   "landing": {
     "navHow": "How it works",
@@ -411,7 +419,7 @@
     "mainnetNotice": "SDF does not run public mainnet RPC. Set STELLAR_MAINNET_RPC_URL and STELLAR_MAINNET_HORIZON_URL on the server to use a provider.",
     "dataSource": "Data source",
     "walletTitle": "Wallet",
-    "walletHint": "Connect to see your public key. Nothing is signed or sent.",
+    "walletHint": "The wallet you signed in with. Balances are read from Horizon in your browser.",
     "preferencesTitle": "Preferences",
     "language": "Language",
     "languageHint": "More languages welcome. See docs/i18n.md.",
@@ -638,5 +646,22 @@
       "submitting": "Updating",
       "changed": "Password updated. Your other sessions were signed out."
     }
+  },
+  "signIn": {
+    "title": "Sign in to Tidemind",
+    "subtitle": "Connect your Stellar wallet and sign a one-time message to open the dashboard.",
+    "stepConnect": "Connect {wallet}",
+    "stepConnectHint": "Shares your public key with this page.",
+    "stepSign": "Sign a plain-text message",
+    "stepSignHint": "It names this site and a one-time code, and expires in 5 minutes.",
+    "stepSafe": "No transaction, no funds moved",
+    "stepSafeHint": "SEP-53 message signatures cannot be used as a transaction signature.",
+    "button": "Sign in with wallet",
+    "waitingConnect": "Waiting for your wallet",
+    "waitingSign": "Approve the message in your wallet",
+    "waitingVerify": "Verifying signature",
+    "stored": "Tidemind stores your public key and sign-in times to keep you signed in. Never a secret key.",
+    "back": "Back to home",
+    "checking": "Checking your session"
   }
 }
