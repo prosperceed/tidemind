@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getMarketContext } from "@/server/data/registry";
 import { getServerEnv, resetServerEnvForTests } from "@/server/env";
 
 function parseDotenv(text: string): Record<string, string> {
@@ -47,5 +48,23 @@ describe("server env", () => {
     vi.stubEnv("AI_RATE_LIMIT_PER_MINUTE", "0");
     resetServerEnvForTests();
     expect(() => getServerEnv()).toThrow(/GROQ_MODEL_FAST[\s\S]*AI_RATE_LIMIT_PER_MINUTE|AI_RATE_LIMIT_PER_MINUTE[\s\S]*GROQ_MODEL_FAST/);
+  });
+
+  it("picks up an edited .env without a restart", () => {
+    vi.stubEnv("TIDEMIND_DATA_SOURCE", "fixture");
+    vi.stubEnv("STELLAR_MAINNET_HORIZON_URL", "https://horizon.example.org");
+    expect(getMarketContext("mainnet").source).toBe("fixture");
+    const before = getServerEnv();
+
+    // next dev rewrites process.env when .env changes; no reset call here.
+    vi.stubEnv("TIDEMIND_DATA_SOURCE", "live");
+    expect(getServerEnv()).not.toBe(before);
+    expect(getServerEnv().TIDEMIND_DATA_SOURCE).toBe("live");
+    expect(getMarketContext("mainnet").source).toBe("live");
+    expect(getMarketContext("testnet").source).toBe("fixture");
+  });
+
+  it("returns the same parsed env while nothing changed", () => {
+    expect(getServerEnv()).toBe(getServerEnv());
   });
 });

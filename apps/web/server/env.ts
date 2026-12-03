@@ -4,8 +4,7 @@ import { AiConfigSchema } from "@tidemind/ai";
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 
-const ServerEnvSchema = z
-  .object({
+const BaseEnvSchema = z.object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     /** "live" reads Stellar mainnet through STELLAR_MAINNET_HORIZON_URL; "fixture" runs fully offline. */
     TIDEMIND_DATA_SOURCE: z.enum(["fixture", "live"]).default("fixture"),
@@ -18,8 +17,9 @@ const ServerEnvSchema = z
     /** Where admin accounts live. Defaults to Postgres when DATABASE_URL is set; "memory" is for local development only. */
     ADMIN_STORE: z.preprocess(emptyToUndefined, z.enum(["postgres", "memory"]).optional()),
     ADMIN_DEV_EMAIL: z.preprocess(emptyToUndefined, z.email().default("dev@tidemind.local")),
-  })
-  .and(AiConfigSchema)
+});
+
+const ServerEnvSchema = BaseEnvSchema.and(AiConfigSchema)
   .superRefine((env, ctx) => {
     if (env.ADMIN_STORE === "memory" && env.NODE_ENV === "production") {
       ctx.addIssue({ code: "custom", path: ["ADMIN_STORE"], message: "ADMIN_STORE=memory is for local development and is refused in production" });
@@ -34,17 +34,29 @@ const ServerEnvSchema = z
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
 
-let cached: ServerEnv | null = null;
+const ENV_KEYS = [...Object.keys(BaseEnvSchema.shape), ...Object.keys(AiConfigSchema.shape)];
 
-/** Parses and caches server env. Throws with every problem listed if invalid. */
+let cached: { fingerprint: string; env: ServerEnv } | null = null;
+
+function fingerprint(): string {
+  return ENV_KEYS.map((key) => `${key}=${process.env[key] ?? ""}`).join("\n");
+}
+
+/**
+ * Parses and caches server env. Throws with every problem listed if invalid.
+ * `next dev` reloads .env into process.env when the file changes, so the cache
+ * is keyed on the values it read: an edited .env takes effect without a
+ * restart, and callers that build state from the env can compare identity.
+ */
 export function getServerEnv(): ServerEnv {
-  if (cached) return cached;
+  const current = fingerprint();
+  if (cached?.fingerprint === current) return cached.env;
   const result = ServerEnvSchema.safeParse(process.env);
   if (!result.success) {
     throw new Error(`Invalid server environment:\n${z.prettifyError(result.error)}`);
   }
-  cached = result.data;
-  return cached;
+  cached = { fingerprint: current, env: result.data };
+  return cached.env;
 }
 
 export function resetServerEnvForTests(): void {

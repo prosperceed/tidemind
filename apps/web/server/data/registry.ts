@@ -43,7 +43,7 @@ export function createLiveMarketContext(horizonUrl: string, fetchImpl?: typeof f
 }
 
 let fixture: MarketContext | null = null;
-let live: MarketContext | null = null;
+let live: { horizonUrl: string; context: MarketContext } | null = null;
 
 /**
  * The single place that decides where market data comes from. With
@@ -53,8 +53,10 @@ let live: MarketContext | null = null;
 export function getMarketContext(network: Network): MarketContext {
   const env = getServerEnv();
   if (env.TIDEMIND_DATA_SOURCE === "live" && network === "mainnet" && env.STELLAR_MAINNET_HORIZON_URL) {
-    live ??= createLiveMarketContext(env.STELLAR_MAINNET_HORIZON_URL);
-    return live;
+    if (live?.horizonUrl !== env.STELLAR_MAINNET_HORIZON_URL) {
+      live = { horizonUrl: env.STELLAR_MAINNET_HORIZON_URL, context: createLiveMarketContext(env.STELLAR_MAINNET_HORIZON_URL) };
+    }
+    return live.context;
   }
   fixture ??= createFixtureMarketContext();
   return fixture;

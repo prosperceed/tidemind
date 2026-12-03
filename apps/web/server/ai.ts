@@ -1,15 +1,16 @@
 import "server-only";
 import { createAiRuntime, type AiRuntime } from "@tidemind/ai";
-import { getServerEnv } from "./env";
+import { getServerEnv, type ServerEnv } from "./env";
 import { TokenBucketLimiter, clientKey, type RateLimitDecision } from "./http/rate-limit";
 
-let runtime: AiRuntime | null = null;
+let runtime: { env: ServerEnv; runtime: AiRuntime } | null = null;
 let limiter: { perMinute: number; bucket: TokenBucketLimiter } | null = null;
 
-/** One AI runtime per server process. Provider keys stay inside it and never reach a response. */
+/** One AI runtime per server env. Provider keys stay inside it and never reach a response. */
 export function getAiRuntime(): AiRuntime {
-  runtime ??= createAiRuntime(getServerEnv());
-  return runtime;
+  const env = getServerEnv();
+  if (runtime?.env !== env) runtime = { env, runtime: createAiRuntime(env) };
+  return runtime.runtime;
 }
 
 /** Per-client token bucket for /api/ai/*. Rebuilt when an admin changes the limit. */
