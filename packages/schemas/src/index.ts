@@ -11,4 +11,5 @@ export * from "./quoting";
 export * from "./system";
 export * from "./admin";
 export * from "./wallet-auth";
+export * from "./swaps";
 export * from "./endpoints";

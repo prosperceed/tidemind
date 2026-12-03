@@ -28,6 +28,7 @@ import {
   AuditQuerySchema,
   VenueOverrideRequestSchema,
 } from "./admin";
+import { SwapConfigSchema, SwapPreparationSchema, SwapPrepareRequestSchema, SwapResultSchema, SwapSubmitRequestSchema } from "./swaps";
 import {
   WalletChallengeRequestSchema,
   WalletChallengeSchema,
@@ -112,6 +113,9 @@ export const endpoints = {
     response: QuotingSimulationSchema,
   },
 
+  swapConfig: { method: "GET", path: "/api/swaps/config", query: EmptyQuerySchema, response: SwapConfigSchema },
+  swapPrepare: { method: "POST", path: "/api/swaps/prepare", body: SwapPrepareRequestSchema, response: SwapPreparationSchema },
+  swapSubmit: { method: "POST", path: "/api/swaps/submit", body: SwapSubmitRequestSchema, response: SwapResultSchema },
   walletChallenge: {
     method: "POST",
     path: "/api/auth/wallet/challenge",

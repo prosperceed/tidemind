@@ -26,6 +26,7 @@ export const ErrorCodeSchema = z.enum([
   "FORBIDDEN",
   "CONFLICT",
   "NOT_CONFIGURED",
+  "TRANSACTION_FAILED",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
 
@@ -83,4 +84,5 @@ export const HTTP_STATUS_BY_CODE: Record<ErrorCode, number> = {
   FORBIDDEN: 403,
   CONFLICT: 409,
   NOT_CONFIGURED: 503,
+  TRANSACTION_FAILED: 422,
 };
