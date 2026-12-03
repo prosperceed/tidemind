@@ -7,7 +7,7 @@ Thanks for helping. This page tells you how to get set up, how work is assigned,
 - **Wait for assignment.** Comment on an issue to ask for it, then wait until a maintainer assigns you. One open issue per person at a time unless a maintainer says otherwise.
 - **Our review promise.** Maintainers respond to every PR and issue comment within 48 hours, usually sooner. If you have heard nothing after 48 hours, ping the maintainer in the PR.
 - **Keep scope tight.** A PR solves the issue it links and nothing else. Spot something unrelated? Open an issue.
-- **No fund movement.** Early issues never sign transactions, handle keys or move funds. The only thing a wallet signs is the SEP-53 sign-in message. If a change looks like it needs more, stop and ask in the issue.
+- **Funds stay with the user.** The server never signs, never holds keys and never relays a transaction it did not prepare for the signed-in wallet. Swap and contract issues touch real funds: read [docs/swaps.md](docs/swaps.md), keep the minimum-received and deadline checks, and test on testnet. If a change looks like it needs more, stop and ask in the issue.
 - **Be honest about data.** Mock data must be labelled as mock in the UI and docs. Never present fixtures as market data.
 - **Submit work you understand and have tested.** Low-effort or untested generated code is closed without review.
 

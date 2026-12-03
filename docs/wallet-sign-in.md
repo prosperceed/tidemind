@@ -2,7 +2,7 @@
 
 Every app screen (dashboard, routes, venues, simulator, quoting, insights, settings) and every data endpoint behind them needs a signed-in Stellar wallet. The landing page, `/api/health`, `/api/network` and the sign-in endpoints stay public. The admin console has its own sign-in (see [admin.md](admin.md)).
 
-Sign-in proves that the visitor controls a Stellar account by signing one plain-text message. Signing never touches a transaction: the wallet signs a SEP-53 message, which by design cannot be used as a transaction signature.
+Sign-in proves that the visitor controls a Stellar account by signing one plain-text message. Signing in never touches a transaction: the wallet signs a SEP-53 message, which by design cannot be used as a transaction signature. Swaps are a separate, explicit step (see [swaps.md](swaps.md)).
 
 ## Flow
 
@@ -67,4 +67,4 @@ Install the Freighter (now Varial) browser extension, then open any app screen a
 | `apps/web/server/wallet/session.ts` | Cookie, expiry and `requireWallet` |
 | `apps/web/server/wallet/postgres-store.ts`, `memory-store.ts` | Storage |
 | `apps/web/lib/wallet/store.ts` | Client sign-in state and the sign-in sequence |
-| `apps/web/lib/wallet/varial.ts` | Wallet connector: `connect`, `signMessage`, `disconnect`. No transaction signing method exists |
+| `apps/web/lib/wallet/varial.ts` | Wallet connector: `connect`, `signMessage` (sign-in), `signTransaction` (swaps the user reviewed), `disconnect` |

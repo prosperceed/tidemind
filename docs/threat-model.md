@@ -4,7 +4,8 @@ What could go wrong, what we do about it today, and what is still open. Scope is
 
 ## Assets worth protecting
 
-- User funds and keys (Tidemind holds neither today, and that is deliberate)
+- User funds and keys (Tidemind holds neither, and that is deliberate; swaps are signed in the user's wallet)
+- Swap fees collected by the deployer
 - Provider API keys (`GROQ_API_KEY`, future data provider keys)
 - Integrity of quotes and explanations users rely on
 - The free-tier budget of hosted model providers
@@ -28,7 +29,13 @@ What could go wrong, what we do about it today, and what is still open. Scope is
 | Who uses Tidemind becomes linkable | Sign-in stores the public key with sign-in times, because the user asked for persistent sign-in. Nothing else about the wallet is stored, and addresses are never sent to a model provider | Retention policy for idle `wallet_profiles` |
 | Forged wallet sign-in | The server verifies an Ed25519 signature over the SEP-53 hash of a message it issued, with the public key decoded from the checksummed `G...` address; tested against the SEP's published vectors | |
 | Replayed or relayed sign-in signature | Each challenge works once, expires after 5 minutes and is bound to one address; the message names the requesting host, so a signature collected by another site names that site | Reject challenges whose host does not match the configured public URL |
-| Sign-in signature reused as a transaction signature | SEP-53 prefixes the hash with "Stellar Signed Message:", so it can never match a transaction hash; the connector has no transaction signing method | |
+| Sign-in signature reused as a transaction signature | SEP-53 prefixes the hash with "Stellar Signed Message:", so it can never match a transaction hash | |
+| User signs a swap that is worse than shown | The server quotes again before building; every path payment carries `destMin` from that quote less the user's slippage; time bounds end at the deadline; the wallet shows the same transaction the dialog describes | Show the wallet's own decoded summary next to Tidemind's |
+| Submit endpoint used to relay arbitrary transactions | Submit accepts only a transaction this server prepared for the signed-in wallet: same hash, same source, a valid signature from that wallet, unexpired, once | Shared preparation store for multi-instance deploys |
+| Server signs or holds keys | No code path signs on the server; `@stellar/stellar-base` is used only to build and parse envelopes | |
+| Fee set abusively high | 50 bps cap in the env schema, the API schema and the `swap-router` contract constant; the fee is shown before signing | Admin-controlled fee with audit trail (open issue) |
+| Fees stuck in an asset the treasury cannot hold | Classic swaps waive the fee when the treasury lacks a trustline; the router keeps fees in its own contract balance, which needs no trustline | |
+| Malicious or buggy venue adapter in the router | Only admin-approved adapters; the router measures what reached the user and reverts below `min_out` | External review before mainnet deployment |
 | Phishing through a lookalike wallet prompt | Connect and message signing go through the official Freighter (Varial) SDK; the message says in plain words that it is not a transaction | |
 | Session theft | Wallet session tokens are 256-bit, `HttpOnly`, `SameSite=Strict`, stored hashed, 7 days absolute and 24 hours idle; sign-in endpoints check `Origin` and are rate limited | Sign out everywhere |
 | Multi-signer accounts | Sign-in proves control of the account's master key, not of the account under its thresholds (a limitation SEP-53 notes) | Acceptable while sign-in only gates read access |
@@ -40,4 +47,4 @@ What could go wrong, what we do about it today, and what is still open. Scope is
 
 ## Non-goals for now
 
-Tidemind does not custody funds, submit transactions or run market-making on mainnet. Any change that would add these needs its own threat review and maintainer sign-off.
+Tidemind does not custody funds, sign on behalf of users or run market-making on mainnet. It submits only swaps the user signed in their own wallet. Anything beyond that needs its own threat review and maintainer sign-off.

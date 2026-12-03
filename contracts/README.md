@@ -1,11 +1,12 @@
 # Tidemind Soroban contracts
 
-Rust contracts for the Stellar network, built on `soroban-sdk` 30. None of them hold funds, move funds or call other contracts. They keep on-chain the two rules Tidemind cares most about: which venues the router may use, and which quotes a market maker's own limits allow.
+Rust contracts for the Stellar network, built on `soroban-sdk` 30. `venue-registry` and `risk-guard` hold no funds and call no other contracts. `swap-router` moves a user's tokens within one user-signed call and keeps a capped fee for the deployer.
 
 | Crate | Kind | What it does |
 | --- | --- | --- |
 | `venue-registry` | Contract | Admin-curated list of venues (SDEX, Classic pools, Soroban AMMs) with status and the AMM contract address. Pausing a venue removes it from `routable_venues` for every client at once |
 | `risk-guard` | Contract | Each owner's risk limits per pair, plus a kill switch. `check_quote` tells anyone whether a proposed quote fits the owner's limits. Only the owner can change limits, so a bot or AI agent can ask but never loosen |
+| `swap-router` | Contract | Executes a user-signed swap through an admin-approved venue adapter, enforces minimum received and a deadline, and keeps a fee of at most 50 bps for the deployer. See [docs/swaps.md](../docs/swaps.md) |
 | `tidemind-math` | Library | Checked 7-decimal fixed-point math: bps, minimum received, spread, constant product output, shortfall. No panics: bad input returns `None` |
 
 ## Build and test
@@ -40,7 +41,13 @@ stellar contract deploy --wasm target/wasm32v1-none/release/venue_registry.wasm 
 stellar contract deploy --wasm target/wasm32v1-none/release/risk_guard.wasm --source me --network testnet
 ```
 
-Nothing in the app reads these contracts yet. Phase 3's live adapters will read `routable_venues`, and Phase 5's quoting agent will run every proposal through `check_quote` (via RPC `simulateTransaction`, which costs nothing) before showing it.
+The swap router takes its admin and starting fee in bps (at most 50):
+
+```bash
+stellar contract deploy --wasm target/wasm32v1-none/release/swap_router.wasm --source me --network testnet -- --admin me --fee_bps 10
+```
+
+The app does not call these contracts yet: Classic swaps run as path payments (see [docs/swaps.md](../docs/swaps.md)). Phase 3's live adapters will read `routable_venues`, and Phase 5's quoting agent will run every proposal through `check_quote` (via RPC `simulateTransaction`, which costs nothing) before showing it.
 
 ## Design notes
 
@@ -60,9 +67,19 @@ Nothing in the app reads these contracts yet. Phase 3's live adapters will read 
 - Spread is measured against the bid/ask midpoint and rounded up, so a quote is never judged tighter than it is.
 - Events: `limits_set`, `halted`, `limits_cleared`.
 
+**swap-router**
+
+- `swap(user, venue, token_in, token_out, amount_in, min_out, deadline)` requires the user's signature. It takes `fee_bps` of the input (rounded down, in the user's favour) into the router, sends the rest to the venue's approved adapter, and fails the whole call if less than `min_out` reached the user, measured from the user's balance rather than the adapter's word.
+- `MAX_FEE_BPS = 50` is a constant: the constructor and `set_fee_bps` refuse anything higher.
+- Fees accrue in the router (a contract address needs no trustline for any token). `withdraw_fees` is admin-only; for a classic asset the destination needs a trustline.
+- Adapters implement `VenueAdapter::swap_exact_in`. Only admin-approved adapters can be called; `set_paused` stops all swaps.
+- Errors: `FeeTooHigh`, `NoPendingAdmin`, `UnknownVenue`, `DeadlinePassed`, `InvalidAmount`, `SameToken`, `SlippageExceeded`, `Paused`, `InsufficientFees`.
+- Events: `swapped`, `fee_set`, `adapter_set`, `paused`, `fees_withdrawn`, `admin_changed`.
+- Tests use a fixed-rate mock adapter and one that short-changes the user. Real Soroswap and Aquarius adapters, multi-hop and split calls are open issues.
+
 **Storage and TTL.** Venue and limit records live in persistent storage and their TTL is extended on every write and read, so they stay live while in use.
 
 ## Not here yet
 
-- No router or executor contract. A contract that executes swaps would move user funds, and the venue contract interfaces it would call are not all confirmed in their own docs yet (see `docs/research.md`). It is planned only after an external review.
+- No real venue adapters for `swap-router` yet, and no multi-hop or split calls in one invocation. Both are open issues. The router should get an external review before any mainnet deployment.
 - No TypeScript bindings. `stellar contract bindings typescript` can generate them once the app reads these contracts.

@@ -41,7 +41,8 @@ Codes are stable. Clients branch on them, so they are never renamed; new codes a
 | `UNAUTHORIZED` | 401 | No valid wallet session (app endpoints) or admin session (admin endpoints), or a sign-in signature that does not verify |
 | `FORBIDDEN` | 403 | Signed in, but the role is too low, the request is cross-site, or a temporary password must be changed first |
 | `CONFLICT` | 409 | The change clashes with existing state, for example a duplicate admin email |
-| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console, or wallet sign-in in production, without a database |
+| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console, or wallet sign-in in production, without a database, or swaps while `SWAPS_ENABLED` is off |
+| `TRANSACTION_FAILED` | 422 | Stellar rejected a submitted swap. `message` says why in plain words; `details` carries Horizon's result codes. Nothing was swapped |
 
 The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 
@@ -53,6 +54,9 @@ The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
 | POST | `/api/auth/wallet/verify` | `{ challengeId, address, signature }` | The new session, and the session cookie. `signature` is the wallet's base64 SEP-53 signature. Public, same-origin only, 20 per minute per client |
 | GET | `/api/auth/session` | | `{ session }`: the signed-in wallet, or `null` |
 | POST | `/api/auth/signout` | `{}` | Ends the session and clears the cookie |
+| GET | `/api/swaps/config` | | Whether swaps are on for this network, the Tidemind fee in bps, the 50 bps cap, executable venues |
+| POST | `/api/swaps/prepare` | `{ quote, routeId, deadlineSeconds? }` | Quotes again, runs the account checks and returns every number plus the unsigned transaction (XDR), or `xdr: null` when a check fails. Same-origin only, 20 per minute. See [swaps.md](swaps.md) |
+| POST | `/api/swaps/submit` | `{ preparationId, signedXdr }` | Relays the wallet-signed transaction if it is exactly the one prepared for this wallet; returns hash, ledger and the Horizon link. Same-origin only, 20 per minute |
 | GET | `/api/health` | | Status, data source, AI provider order, cache kind |
 | GET | `/api/network` | `network` | Passphrase, Horizon and RPC URLs (null when not configured) |
 | GET | `/api/assets` | | Asset list |

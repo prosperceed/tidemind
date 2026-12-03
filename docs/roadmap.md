@@ -10,7 +10,7 @@ Tidemind is built in phases. Each phase ends with a working, tested state and a 
 - `packages/ai` with Groq, Ollama and mock providers, provider chain, cache, versioned prompt, route-explainer agent and evals
 - Read-only wallet connect through Freighter (Varial)
 - Drizzle schema and SQL migrations, seed script
-- Research notes, docs, CI, issue drafts
+- Research notes, docs, CI, contributor issues
 
 ## Partly live (2026-12-02)
 
@@ -21,8 +21,9 @@ Ahead of the phase plan, parts of Phases 2 and 3 now run on real data:
 - Admin console with roles, audit log, venue overrides and AI controls (see [admin.md](admin.md))
 - Read-only wallet balances in Settings, read in the browser from Horizon
 - Wallet sign-in (2026-12-03): the app opens only for a signed-in wallet; sessions and wallet profiles stored in Postgres (see [wallet-sign-in.md](wallet-sign-in.md))
+- Swaps (2026-12-03): SDEX and Classic pool routes execute from the Route Explorer as wallet-signed path payments, with an optional capped fee; the `swap-router` Soroban contract with a capped deployer fee (see [swaps.md](swaps.md))
 
-Left on purpose for contributors, each with a drafted issue: live Soroban AMM adapters (Aquarius, Soroswap, Phoenix, Comet), persisting depth history, and the items below.
+Left on purpose for contributors, each with an [open issue](https://github.com/prosperceed/tidemind/issues): live Soroban AMM adapters (Aquarius, Soroswap, Phoenix, Comet), persisting depth history, swap-router adapters and Soroban swap execution, and the items below.
 
 ## Phase 2: Backend and database
 

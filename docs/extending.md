@@ -57,7 +57,7 @@ Interface: `LlmProvider` in `packages/ai/src/types.ts`. Implement `complete()`:
 
 ## Charts and components
 
-UI primitives are in `apps/web/components/ui`, charts in `components/charts` (line, depth, stacked bar, meter, sparkline; hand-written SVG with keyboard readouts). Missing today: candlesticks, heatmaps, table filters beyond the pools table, CSV export. Each is a drafted issue in `docs/issues`.
+UI primitives are in `apps/web/components/ui`, charts in `components/charts` (line, depth, stacked bar, meter, sparkline; hand-written SVG with keyboard readouts). Missing today: candlesticks, heatmaps, table filters beyond the pools table, CSV export. Each is an [open issue](https://github.com/prosperceed/tidemind/issues).
 
 ## Locales
 

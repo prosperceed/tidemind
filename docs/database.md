@@ -53,7 +53,7 @@ Roll back newest first: `0002_wallet_auth`, then `0001_admin`, then `0000_initia
 | `venues` | Venue metadata and adapter id |
 | `assets` | Assets per network; issuer and contract id format-checked |
 | `pools` | Pools per venue and pair, with on-chain id when real |
-| `depth_snapshots` | Time series of pool state, depth, spread and TVL; feeds the simulator. Not written yet: live depth samples are kept in memory today, and persisting them is a drafted issue |
+| `depth_snapshots` | Time series of pool state, depth, spread and TVL; feeds the simulator. Not written yet: live depth samples are kept in memory today, and persisting them is [issue #1](https://github.com/prosperceed/tidemind/issues/1) |
 | `quote_snapshots` | Router results for audit and replay |
 | `saved_routes` | User-saved route queries |
 | `simulations`, `simulation_results` | Backtest and quoting runs |

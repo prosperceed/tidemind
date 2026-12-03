@@ -14,6 +14,7 @@ Liquidity on Stellar is split across the Classic DEX orderbook (SDEX), Classic l
 | --- | --- | --- |
 | Market data | Live depth, spreads, prices and 24h volume for 9 mainnet pairs, from Horizon | **Live** for SDEX and Classic pools; Soroban AMMs open for contributors |
 | Router | Best path and split for a swap across venues, with fee, impact and minimum-received breakdowns | Routes over live SDEX and Classic pool data; the optimizer is still a simple one (Phase 3) |
+| Swaps | Execute a quoted route from the Route Explorer: review, sign in your wallet, done | **Works** for SDEX and Classic pool routes on mainnet, off by default. Soroban routes go through the `swap-router` contract, whose adapters are open for contributors. See [docs/swaps.md](docs/swaps.md) |
 | Insights | Liquidity gaps and anomalies from classical detectors, written up by the insight-writer agent | **Live** detectors on real data; AI text with template fallback |
 | Quoting agent | Spreads and inventory for thin pairs, clamped by user-set risk limits | Simulation console on live prices. The `risk-guard` Soroban contract can check quotes on-chain; wiring the console to it is Phase 5 |
 | Simulator | Backtests routes and strategies against a single-venue baseline | Current live pools replayed along a synthetic depth path; ledger replay is Phase 5 |
@@ -42,6 +43,8 @@ Optional extras:
 - **Local AI:** run [Ollama](https://ollama.com), then set `OLLAMA_BASE_URL` and the two `OLLAMA_MODEL_*` variables.
 - **Database:** set `DATABASE_URL` to a Neon connection string, then run `pnpm db:migrate`. Wallet sign-ins and the admin console then live in Postgres; without it, development keeps sign-ins in memory. `pnpm db:seed` loads the fixture catalog.
 
+- **Swaps:** set `SWAPS_ENABLED=true` to let signed-in wallets execute SDEX and Classic pool routes on mainnet with real funds. An optional fee (`SWAP_FEE_BPS`, at most 50 bps, paid to `SWAP_FEE_TREASURY`) is shown before every signature. Read [docs/swaps.md](docs/swaps.md) first.
+
 Sign-in asks the wallet to sign one message that names this site and a one-time code. It is not a transaction and cannot move funds. Tidemind stores your public key and sign-in times, never a secret key. Settings shows your real balances, read in the browser straight from Horizon. See [docs/wallet-sign-in.md](docs/wallet-sign-in.md).
 
 After editing `.env`, restart `pnpm dev`. `apps/web/.env` is a link to the root `.env`, and Next's file watcher does not see changes made through the link.
@@ -63,16 +66,16 @@ packages/sdk        Typed API client used by the frontend
 packages/ai         LLM providers, provider chain, agents, versioned prompts, evals
 packages/fixtures   Synthetic venues, assets and pools, labelled as fixtures
 packages/engine     Routing and pricing core (Phase 3)
-contracts           Soroban contracts in Rust: venue registry, risk guard
+contracts           Soroban contracts in Rust: venue registry, risk guard, swap router
 simulator           Ledger replay and backtests (Phase 5)
 db                  Drizzle schema, SQL migrations, seed
-docs                Architecture, research, roadmap, threat model, issue drafts
+docs                Architecture, research, roadmap, threat model, swaps, sign-in
 ```
 
 ## Make your first contribution
 
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md). It covers branches, commits, PRs and the 48-hour review promise.
-2. Pick an issue labelled `good first issue`. Drafts live in [docs/issues](docs/issues/README.md) until they are opened on GitHub.
+2. Pick an [open issue](https://github.com/prosperceed/tidemind/issues). Each has a complexity label; start with one labelled [`good first issue`](https://github.com/prosperceed/tidemind/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 3. Comment to be assigned, and wait for assignment before you start.
 4. Run `pnpm check` before you open the PR, and link it with `Closes #<issue>`.
 

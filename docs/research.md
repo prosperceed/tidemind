@@ -145,7 +145,7 @@ Read from https://docs.drips.network/wave and its maintainer, points and terms p
 
 Not read: the contributor FAQ, withdrawal and applicant-metrics pages. Re-read the whole section before submission (Phase 6).
 
-How the repo applies this: issue drafts in `docs/issues/` state complexity as Trivial, Medium or High to match the dashboard, every draft has acceptance criteria and test expectations, `CONTRIBUTING.md` asks contributors to wait for assignment and link PRs with `Closes #N`, and the review turnaround is 48 hours.
+How the repo applies this: GitHub issues carry a `complexity: trivial`, `complexity: medium` or `complexity: high` label to match the dashboard, every issue has acceptance criteria and test expectations, `CONTRIBUTING.md` asks contributors to wait for assignment and link PRs with `Closes #N`, and the review turnaround is 48 hours.
 
 ## 9. Next.js 16 (read from the bundled docs)
 
@@ -201,3 +201,22 @@ Source: https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-00
 Sources: https://docs.varialwallet.com/extension-varial-sdk/signing.md , `node_modules/@stellar/varial-sdk/src/signMessage.ts`
 
 **StrKey.** A `G...` address is base32 of a version byte (`6 << 3`), the 32-byte Ed25519 public key and a little-endian CRC16-XModem checksum. The server decodes and checks it before verifying a signature. Checked in tests: the SEP-53 test address decodes and its signatures verify, a changed checksum character is rejected, and freshly generated keys encode and decode back.
+
+## 12. Swap execution (2026-12-03)
+
+**Horizon endpoints for swaps**, checked against `https://horizon.stellar.lobstr.co`:
+
+- `GET /fee_stats` returns `last_ledger_base_fee` and `fee_charged` percentiles as strings of stroops. On the day of the check the base fee was 100 and the 70th percentile 3,484 stroops, with ledgers 75% full.
+- `GET /paths/strict-send?source_asset_type=native&source_amount=100&destination_assets=USDC:GA5Z...` returned one record with `destination_amount` and an empty `path` for the direct book. Tidemind does not depend on it today; the testnet issue does.
+- `GET /accounts/{id}` carries `sequence`, `subentry_count`, `num_sponsoring`, `num_sponsored` and per-balance `limit`, `buying_liabilities` and `selling_liabilities`, which the balance and trustline checks use.
+- `POST /transactions` takes a form field `tx` with the envelope XDR; failures return result codes under `extras.result_codes`.
+Source: https://developers.stellar.org/docs/data/apis/horizon/api-reference
+
+**Path payments.** `pathPaymentStrictSend` takes `sendAsset`, `sendAmount`, `destination`, `destAsset`, `destMin` and up to 5 intermediate `path` assets; the network fails the operation (`op_under_dest_min`) rather than deliver less than `destMin`. Operations in one transaction succeed or fail together.
+Source: `@stellar/stellar-base` 15.0.0 type definitions, https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations
+
+**Wallet transaction signing.** `@stellar/varial-sdk` 7.0.0 exports `signTransaction(xdr, { networkPassphrase, address })`, returning `{ signedTxXdr, signerAddress, error? }`.
+Source: `node_modules/@stellar/varial-sdk/src/signTransaction.ts`
+
+**Soroban one operation per transaction.** A transaction with a Soroban host function holds only that operation, so splitting one swap across Soroban venues atomically needs a router contract that calls them all. That is why `swap-router` exists, and why multi-venue calls inside it are a contract issue rather than several operations.
+Source: https://developers.stellar.org/docs/learn/fundamentals/contract-development/contract-interactions/stellar-transaction

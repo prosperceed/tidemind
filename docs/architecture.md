@@ -17,7 +17,9 @@ flowchart LR
 
   subgraph Server [Next.js route handlers]
     Handlers[defineHandler<br/>access rule, validate in, validate out] --> Services
-    Handlers --> Auth[Wallet sessions<br/>challenge, verify, cookie][Services<br/>market, routing, insights,<br/>simulator, quoting]
+    Handlers --> Auth[Wallet sessions<br/>challenge, verify, cookie]
+    Handlers --> Swaps[Swaps<br/>prepare unsigned tx, relay signed tx]
+    Swaps --> Horizon[Services<br/>market, routing, insights,<br/>simulator, quoting]
     Handlers --> AI[@tidemind/ai<br/>route-explainer, insight-writer]
     Handlers --> Admin[Admin console<br/>sessions, roles, audit]
     Services --> Snapshot[Market snapshot<br/>per network]
@@ -78,6 +80,8 @@ Admin venue overrides (`venue_overrides`) replace an adapter's status in the sna
 **Router (fixture grade): `server/data/router/fixture-router.ts`.** Enumerates simple paths up to `maxHops`, prices each with the adapters, then tries two-way splits across paths that share no pool. Routes are ranked by output; each carries fees, impact, minimum received and warnings. This is good enough to make the UI honest and testable, and is replaced by the Phase 3 engine.
 
 **AI: `packages/ai`.** Providers, a fallback chain, a cache, versioned prompts and agents. Only route handlers import it. See [ai.md](ai.md).
+
+**Swaps: `apps/web/server/swaps`.** Quotes again, checks the account, builds an unsigned Classic transaction and relays it once the wallet has signed it. The server never signs. See [swaps.md](swaps.md).
 
 **Server env: `apps/web/server/env.ts`.** Parsed with Zod and cached against the values it read, so when `next dev` reloads `.env`, the market context, AI runtime and wallet store are rebuilt from the new values without a restart.
 

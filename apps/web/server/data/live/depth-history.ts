@@ -6,7 +6,7 @@ type Sample = { at: number; depthUsd: number };
 /**
  * Real depth samples per pair, held in memory: at most one sample every 5
  * minutes, the last 48 kept (about four hours). They reset when the server
- * restarts. Persisting them to the depth_snapshots table is a drafted issue.
+ * restarts. Persisting them to the depth_snapshots table is GitHub issue #1.
  */
 export class DepthHistory {
   private readonly samples = new Map<string, Sample[]>();

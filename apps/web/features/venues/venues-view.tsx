@@ -86,7 +86,7 @@ export function VenuesView() {
             <p className="mt-0.5 text-xs text-fg-muted">{t("venues.plannedBody")}</p>
           </div>
           <a
-            href="https://github.com/prosperceed/tidemind/tree/main/docs/issues"
+            href="https://github.com/prosperceed/tidemind/issues?q=is%3Aissue+is%3Aopen+label%3A%22venue+adapter%22"
             className="inline-flex items-center gap-1 self-center rounded-xs text-xs text-accent-strong hover:text-fg"
           >
             {t("venues.plannedCta")}
