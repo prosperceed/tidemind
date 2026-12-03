@@ -32,3 +32,6 @@ contracts/**/test_snapshots/
 *.log
 npm-debug.log*
 .pnpm-debug.log*
+
+# Issue drafts live on GitHub; the local copies stay on the maintainer machine.
+docs/issues/
