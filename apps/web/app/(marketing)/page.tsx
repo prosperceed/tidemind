@@ -1,39 +1,24 @@
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
-  Ban,
-  Blocks,
   BookOpen,
-  Check,
-  Circle,
-  CircleCheck,
-  CircleDashed,
   Code2,
   Eye,
-  FileSignature,
   Gauge,
-  History,
   KeyRound,
-  Layers,
-  ListChecks,
-  Network,
   Percent,
   Radio,
-  Route,
   Scale,
-  ScanSearch,
   SlidersHorizontal,
-  TriangleAlert,
-  Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { REPO_URL } from "@/components/layout/app-shell";
 import { GradientMesh } from "@/components/layout/gradient-mesh";
 import { Logo } from "@/components/layout/logo";
-import { Badge, type Tone } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
+import { DepthContrast, ExplainVsDecide, ScatteredLiquidity, SwapPictogram, SystemMap, TideMark, TideTimeline } from "@/features/landing/illustrations";
 import { OrderFlow, type FlowBin } from "@/features/landing/order-flow";
 import { cn } from "@/lib/cn";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -61,39 +46,32 @@ const STATS: { value: MessageKey; label: MessageKey }[] = [
 ];
 
 const AUDIENCES: { icon: LucideIcon; title: MessageKey; body: MessageKey }[] = [
-  { icon: Wallet, title: "landing.audienceTraders", body: "landing.audienceTradersBody" },
-  { icon: SlidersHorizontal, title: "landing.audienceMakers", body: "landing.audienceMakersBody" },
-  { icon: Code2, title: "landing.audienceBuilders", body: "landing.audienceBuildersBody" },
+  { icon: Wallet, title: "landing.forTraders", body: "landing.forTradersBody" },
+  { icon: SlidersHorizontal, title: "landing.forMakers", body: "landing.forMakersBody" },
+  { icon: Code2, title: "landing.forBuilders", body: "landing.forBuildersBody" },
 ];
 
-const PROBLEMS: { icon: LucideIcon; title: MessageKey; body: MessageKey }[] = [
-  { icon: Layers, title: "landing.problem1Title", body: "landing.problem1Body" },
-  { icon: TriangleAlert, title: "landing.problem2Title", body: "landing.problem2Body" },
-  { icon: Users, title: "landing.problem3Title", body: "landing.problem3Body" },
+const PARTS = [
+  { label: "landing.partRouter", status: "partial" },
+  { label: "landing.partIntel", status: "live" },
+  { label: "landing.partQuoting", status: "building" },
+  { label: "landing.partSimulator", status: "building" },
+  { label: "landing.partContracts", status: "building" },
+  { label: "landing.partApi", status: "live" },
+] as const satisfies readonly { label: MessageKey; status: "live" | "partial" | "building" }[];
+
+const LEGEND: { status: "live" | "partial" | "building"; label: MessageKey; className: string }[] = [
+  { status: "live", label: "landing.statusLive", className: "bg-positive" },
+  { status: "partial", label: "landing.statusPartial", className: "bg-accent-strong" },
+  { status: "building", label: "landing.statusBuilding", className: "border border-dashed border-warning bg-warning/40" },
 ];
 
-type Status = "live" | "partial" | "building";
-const STATUS: Record<Status, { label: MessageKey; tone: Tone }> = {
-  live: { label: "landing.statusLive", tone: "positive" },
-  partial: { label: "landing.statusPartial", tone: "accent" },
-  building: { label: "landing.statusBuilding", tone: "warning" },
-};
-
-const MODULES: { icon: LucideIcon; title: MessageKey; body: MessageKey; status: Status; href?: "/routes" | "/dashboard" | "/quoting" | "/simulator" }[] = [
-  { icon: Route, title: "landing.moduleRouterTitle", body: "landing.moduleRouterBody", status: "partial", href: "/routes" },
-  { icon: Activity, title: "landing.moduleIntelTitle", body: "landing.moduleIntelBody", status: "live", href: "/dashboard" },
-  { icon: SlidersHorizontal, title: "landing.moduleQuotingTitle", body: "landing.moduleQuotingBody", status: "building", href: "/quoting" },
-  { icon: History, title: "landing.moduleSimulatorTitle", body: "landing.moduleSimulatorBody", status: "building", href: "/simulator" },
-  { icon: Blocks, title: "landing.moduleContractsTitle", body: "landing.moduleContractsBody", status: "building" },
-  { icon: Network, title: "landing.moduleApiTitle", body: "landing.moduleApiBody", status: "live" },
-];
-
-const SWAP_STEPS: { icon: LucideIcon; title: MessageKey; body: MessageKey }[] = [
-  { icon: ScanSearch, title: "landing.swapStep1Title", body: "landing.swapStep1Body" },
-  { icon: ListChecks, title: "landing.swapStep2Title", body: "landing.swapStep2Body" },
-  { icon: FileSignature, title: "landing.swapStep3Title", body: "landing.swapStep3Body" },
-  { icon: CircleCheck, title: "landing.swapStep4Title", body: "landing.swapStep4Body" },
-];
+const SWAP_STEPS = [
+  { step: 1, title: "landing.swapStep1", body: "landing.swapStep1Body" },
+  { step: 2, title: "landing.swapStep2", body: "landing.swapStep2Body" },
+  { step: 3, title: "landing.swapStep3", body: "landing.swapStep3Body" },
+  { step: 4, title: "landing.swapStep4", body: "landing.swapStep4Body" },
+] as const satisfies readonly { step: 1 | 2 | 3 | 4; title: MessageKey; body: MessageKey }[];
 
 const PRINCIPLES: { icon: LucideIcon; label: MessageKey }[] = [
   { icon: KeyRound, label: "landing.principle1" },
@@ -102,56 +80,44 @@ const PRINCIPLES: { icon: LucideIcon; label: MessageKey }[] = [
   { icon: Percent, label: "landing.principle4" },
 ];
 
-const AI_DOES: MessageKey[] = ["landing.aiDoes1", "landing.aiDoes2", "landing.aiDoes3"];
-const AI_NEVER: MessageKey[] = ["landing.aiDoesnt1", "landing.aiDoesnt2", "landing.aiDoesnt3"];
-
-const ROADMAP: { title: MessageKey; icon: LucideIcon; iconClass: string; items: MessageKey[] }[] = [
-  {
-    title: "landing.roadmapNow",
-    icon: CircleCheck,
-    iconClass: "text-positive",
-    items: ["landing.roadmapNow1", "landing.roadmapNow2", "landing.roadmapNow3", "landing.roadmapNow4", "landing.roadmapNow5"],
-  },
-  {
-    title: "landing.roadmapNext",
-    icon: CircleDashed,
-    iconClass: "text-warning",
-    items: ["landing.roadmapNext1", "landing.roadmapNext2", "landing.roadmapNext3", "landing.roadmapNext4", "landing.roadmapNext5"],
-  },
-  {
-    title: "landing.roadmapLater",
-    icon: Circle,
-    iconClass: "text-fg-faint",
-    items: ["landing.roadmapLater1", "landing.roadmapLater2", "landing.roadmapLater3", "landing.roadmapLater4", "landing.roadmapLater5"],
-  },
+const ROADMAP: { title: MessageKey; items: MessageKey[] }[] = [
+  { title: "landing.roadmapNow", items: ["landing.roadmapNow1", "landing.roadmapNow2", "landing.roadmapNow3"] },
+  { title: "landing.roadmapNext", items: ["landing.roadmapNext1", "landing.roadmapNext2", "landing.roadmapNext3"] },
+  { title: "landing.roadmapLater", items: ["landing.roadmapLater1", "landing.roadmapLater2", "landing.roadmapLater3"] },
 ];
 
-/** Editorial section opener: a hairline rule, then title and lead side by side on wide screens. */
-function SectionHeading({ index, eyebrow, title, body }: { index: string; eyebrow: MessageKey; title: MessageKey; body?: MessageKey }) {
+/** A section with one visual and a short caption, side by side; `flip` puts the visual first. */
+function Feature({
+  id,
+  mark,
+  title,
+  body,
+  visual,
+  flip = false,
+  children,
+}: {
+  id: string;
+  mark: MessageKey;
+  title: MessageKey;
+  body: MessageKey;
+  visual: ReactNode;
+  flip?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <div className="border-t border-line-strong pt-8">
-      <p className="flex items-center gap-3 text-xs font-medium tracking-wider text-fg-faint uppercase">
-        <span className="num text-accent-strong">{index}</span>
-        <span aria-hidden className="h-px w-6 bg-line-strong" />
-        {t(eyebrow)}
-      </p>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-        <h2 className="font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t(title)}</h2>
-        {body ? <p className="text-base leading-relaxed text-pretty text-fg-muted lg:pt-1">{t(body)}</p> : null}
+    <section id={id} className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className={cn(flip && "lg:order-2")}>
+          <TideMark>{t(mark)}</TideMark>
+          <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t(title)}</h2>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-pretty text-fg-muted">{t(body)}</p>
+          {children}
+        </div>
+        <div className={cn("rounded-md border border-line bg-ink-950/60 p-5 sm:p-8", flip && "lg:order-1")}>{visual}</div>
       </div>
-    </div>
+    </section>
   );
 }
-
-function IconTile({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <span className="grid size-9 place-items-center rounded-md border border-line-strong bg-ink-950">
-      <Icon aria-hidden className="size-4 text-accent-strong" strokeWidth={1.75} />
-    </span>
-  );
-}
-
-const SECTION = "mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-20";
 
 export default function LandingPage() {
   return (
@@ -162,8 +128,8 @@ export default function LandingPage() {
             <Logo />
           </Link>
           <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-fg-muted md:flex">
-            <a href="#vision" className="rounded-xs hover:text-fg">{t("landing.navVision")}</a>
-            <a href="#modules" className="rounded-xs hover:text-fg">{t("landing.navModules")}</a>
+            <a href="#problem" className="rounded-xs hover:text-fg">{t("landing.navProblem")}</a>
+            <a href="#system" className="rounded-xs hover:text-fg">{t("landing.navSystem")}</a>
             <a href="#swaps" className="rounded-xs hover:text-fg">{t("landing.navSwaps")}</a>
             <a href="#ai" className="rounded-xs hover:text-fg">{t("landing.navAi")}</a>
             <a href="#roadmap" className="rounded-xs hover:text-fg">{t("landing.navRoadmap")}</a>
@@ -232,138 +198,85 @@ export default function LandingPage() {
           </dl>
         </section>
 
-        <section id="vision" className={SECTION}>
-          <SectionHeading index="01" eyebrow="landing.visionEyebrow" title="landing.visionTitle" body="landing.visionBody" />
-          <ul className="mt-12 grid grid-cols-1 border-y border-line md:grid-cols-3">
-            {AUDIENCES.map(({ icon, title, body }, index) => (
-              <li key={title} className={cn("py-8 md:px-8", index > 0 && "border-t border-line md:border-t-0 md:border-l", index === 0 && "md:pl-0")}>
-                <IconTile icon={icon} />
-                <h3 className="mt-5 text-base font-medium text-fg">{t(title)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(body)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Feature id="problem" mark="landing.problemMark" title="landing.problemTitle" body="landing.problemBody" visual={<ScatteredLiquidity />} />
 
-        <section id="problem" className={SECTION}>
-          <SectionHeading index="02" eyebrow="landing.problemEyebrow" title="landing.problemTitle" body="landing.problemBody" />
-          <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-3">
-            {PROBLEMS.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="bg-ink-900 p-6">
-                <Icon aria-hidden className="size-5 text-accent-strong" strokeWidth={1.75} />
-                <h3 className="mt-4 text-base font-medium text-fg">{t(title)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(body)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Feature id="thin" mark="landing.thinMark" title="landing.thinTitle" body="landing.thinBody" visual={<DepthContrast />} flip />
 
-        <section id="modules" className={SECTION}>
-          <SectionHeading index="03" eyebrow="landing.modulesEyebrow" title="landing.modulesTitle" body="landing.modulesBody" />
-          <ul className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
-            {MODULES.map(({ icon, title, body, status, href }) => {
-              const content = (
-                <>
-                  <div className="flex items-center justify-between gap-3">
-                    <IconTile icon={icon} />
-                    <Badge tone={STATUS[status].tone}>{t(STATUS[status].label)}</Badge>
-                  </div>
-                  <h3 className="mt-5 flex items-center gap-2 text-base font-medium text-fg">
-                    {t(title)}
-                    {href ? (
-                      <ArrowRight aria-hidden className="size-3.5 text-fg-faint transition-transform group-hover:translate-x-0.5 group-hover:text-accent-strong" />
-                    ) : null}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(body)}</p>
-                </>
-              );
-              return (
-                <li key={title} className="bg-ink-900">
-                  {href ? (
-                    <Link href={href} className="group block h-full p-6 transition-colors hover:bg-ink-850">
-                      {content}
-                    </Link>
-                  ) : (
-                    <div className="h-full p-6">{content}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section id="swaps" className={SECTION}>
-          <SectionHeading index="04" eyebrow="landing.swapEyebrow" title="landing.swapTitle" body="landing.swapBody" />
-          <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {SWAP_STEPS.map(({ icon: Icon, title, body }, index) => (
-              <li key={title} className="bg-ink-900 p-6">
-                <div className="flex items-center justify-between">
-                  <Icon aria-hidden className="size-5 text-accent-strong" strokeWidth={1.75} />
-                  <span className="num text-xs text-fg-faint">0{index + 1}</span>
+        <section aria-label={t("landing.forMark")} className="border-y border-line bg-ink-950/40">
+          <ul className="mx-auto grid max-w-6xl grid-cols-1 md:grid-cols-3">
+            {AUDIENCES.map(({ icon: Icon, title, body }, index) => (
+              <li key={title} className={cn("flex gap-4 px-4 py-8 sm:px-6", index > 0 && "border-t border-line md:border-t-0 md:border-l")}>
+                <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-strong" strokeWidth={1.75} />
+                <div>
+                  <h3 className="text-sm font-medium text-fg">{t(title)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-fg-muted">{t(body)}</p>
                 </div>
-                <h3 className="mt-4 text-base font-medium text-fg">{t(title)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(body)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Feature
+          id="system"
+          mark="landing.systemMark"
+          title="landing.systemTitle"
+          body="landing.systemBody"
+          visual={<SystemMap parts={PARTS.map((part) => ({ label: t(part.label), status: part.status }))} />}
+        >
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-fg-muted">
+            {LEGEND.map(({ status, label, className }) => (
+              <li key={status} className="flex items-center gap-2">
+                <span aria-hidden className={cn("inline-block size-2.5 rounded-full", className)} />
+                {t(label)}
+              </li>
+            ))}
+          </ul>
+        </Feature>
+
+        <section id="swaps" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
+          <div className="max-w-2xl">
+            <TideMark>{t("landing.swapMark")}</TideMark>
+            <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t("landing.swapTitle")}</h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty text-fg-muted">{t("landing.swapBody")}</p>
+          </div>
+          <ol className="relative mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+            <span aria-hidden className="absolute top-14 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-accent/0 via-accent/60 to-positive/60 lg:block" />
+            {SWAP_STEPS.map(({ step, title, body }) => (
+              <li key={step} className="relative">
+                <SwapPictogram step={step} />
+                <h3 className="mt-4 text-sm font-medium text-fg">{t(title)}</h3>
+                <p className="mt-1 text-sm text-fg-muted">{t(body)}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-            <h3 className="text-sm font-medium tracking-wider text-fg-faint uppercase">{t("landing.principlesTitle")}</h3>
-            <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-              {PRINCIPLES.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex gap-3 text-sm leading-snug text-fg-muted">
-                  <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-strong" strokeWidth={1.75} />
-                  {t(label)}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="mt-12 flex flex-wrap gap-2">
+            {PRINCIPLES.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-2 rounded-full border border-line-strong bg-ink-900 px-3.5 py-1.5 text-xs text-fg-muted">
+                <Icon aria-hidden className="size-3.5 text-accent-strong" strokeWidth={1.75} />
+                {t(label)}
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section id="ai" className={SECTION}>
-          <SectionHeading index="05" eyebrow="landing.aiEyebrow" title="landing.aiTitle" body="landing.aiBody" />
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
-            <div className="bg-ink-900 p-6">
-              <h3 className="text-sm font-medium text-fg">{t("landing.aiDoesTitle")}</h3>
-              <ul className="mt-4 space-y-3">
-                {AI_DOES.map((key) => (
-                  <li key={key} className="flex gap-2.5 text-sm leading-snug text-fg-muted">
-                    <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-positive" />
-                    {t(key)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-ink-900 p-6">
-              <h3 className="text-sm font-medium text-fg">{t("landing.aiDoesntTitle")}</h3>
-              <ul className="mt-4 space-y-3">
-                {AI_NEVER.map((key) => (
-                  <li key={key} className="flex gap-2.5 text-sm leading-snug text-fg-muted">
-                    <Ban aria-hidden className="mt-0.5 size-4 shrink-0 text-negative" />
-                    {t(key)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
+        <Feature id="ai" mark="landing.aiMark" title="landing.aiTitle" body="landing.aiBody" visual={<ExplainVsDecide />} flip />
 
-        <section id="roadmap" className={SECTION}>
-          <SectionHeading index="06" eyebrow="landing.roadmapEyebrow" title="landing.roadmapTitle" body="landing.roadmapBody" />
-          <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line lg:grid-cols-3">
-            {ROADMAP.map(({ title, icon: Icon, iconClass, items }) => (
-              <section key={title} aria-label={t(title)} className="bg-ink-900 p-6">
-                <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-                  <Icon aria-hidden className={cn("size-4", iconClass)} strokeWidth={1.75} />
-                  {t(title)}
-                </h3>
-                <ul className="mt-5 divide-y divide-line border-t border-line">
+        <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
+          <TideMark>{t("landing.roadmapMark")}</TideMark>
+          <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t("landing.roadmapTitle")}</h2>
+          <div className="mt-12 hidden lg:block">
+            <TideTimeline />
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-3">
+            {ROADMAP.map(({ title, items }) => (
+              <div key={title} className="sm:text-center">
+                <h3 className="text-sm font-medium text-fg">{t(title)}</h3>
+                <ul className="mt-3 space-y-1.5 text-sm text-fg-muted">
                   {items.map((key) => (
-                    <li key={key} className="py-3 text-sm leading-snug text-fg-muted">
-                      {t(key)}
-                    </li>
+                    <li key={key}>{t(key)}</li>
                   ))}
                 </ul>
-              </section>
+              </div>
             ))}
           </div>
         </section>
@@ -373,9 +286,9 @@ export default function LandingPage() {
             <GradientMesh variant="soft" className="opacity-60" />
             <div className="relative grid items-center gap-8 px-6 py-12 sm:px-12 lg:grid-cols-[minmax(0,1fr)_auto]">
               <div>
-                <p className="text-xs font-medium tracking-wider text-accent-strong uppercase">{t("landing.statusEyebrow")}</p>
-                <h2 className="mt-3 max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-white">{t("landing.statusTitle")}</h2>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-fg-muted">{t("landing.statusBody")}</p>
+                <TideMark>{t("landing.statusEyebrow")}</TideMark>
+                <h2 className="mt-4 max-w-2xl font-display text-3xl font-medium tracking-tight text-balance text-white">{t("landing.statusTitle")}</h2>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted">{t("landing.statusBody")}</p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className={buttonClasses("primary", "md", "h-10 px-5")}>
