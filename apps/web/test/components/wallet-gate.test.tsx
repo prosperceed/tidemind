@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ADDRESS = "GBXFXNDLV4LSWA4VB7YIL5GBD7BVNR22SGBTDKMO2SBZZHDXSKZYCP7L";
 const SESSION = {
@@ -35,6 +35,11 @@ function fail(status: number, code: string) {
 let calls: { path: string; body: unknown }[] = [];
 let signedIn = false;
 let verifyStatus = 200;
+
+// Compile the gate's module graph once, so the first test does not pay for it inside its timeout.
+beforeAll(async () => {
+  await import("@/components/wallet/wallet-gate");
+}, 30_000);
 
 beforeEach(() => {
   vi.resetModules();
