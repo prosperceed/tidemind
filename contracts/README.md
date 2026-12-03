@@ -31,7 +31,19 @@ The `.wasm` files land in `contracts/target/wasm32v1-none/release/`. CI builds t
 
 ## Deploy to testnet
 
-Using the Stellar CLI with a funded testnet identity (`stellar keys generate --network testnet me --fund`):
+**1. Create a testnet identity once.** Every deploy command signs with a Stellar CLI identity. This creates one named `me`, keeps its key in your local Stellar CLI config, and funds it with free testnet XLM from Friendbot:
+
+```bash
+stellar keys generate me --network testnet --fund
+```
+
+Check it exists with `stellar keys ls` and see its address with `stellar keys address me`. If a deploy fails with `invalid signing key or identity name`, this step was skipped.
+
+**2. Build, then deploy from the `contracts` folder:**
+
+```bash
+stellar contract build
+```
 
 ```bash
 stellar contract deploy --wasm target/wasm32v1-none/release/venue_registry.wasm --source me --network testnet -- --admin me
