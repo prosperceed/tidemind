@@ -28,6 +28,14 @@ import {
   AuditQuerySchema,
   VenueOverrideRequestSchema,
 } from "./admin";
+import {
+  WalletChallengeRequestSchema,
+  WalletChallengeSchema,
+  WalletSessionSchema,
+  WalletSessionStateSchema,
+  WalletSignOutSchema,
+  WalletVerifyRequestSchema,
+} from "./wallet-auth";
 
 type EndpointDef = {
   method: "GET" | "POST";
@@ -104,6 +112,20 @@ export const endpoints = {
     response: QuotingSimulationSchema,
   },
 
+  walletChallenge: {
+    method: "POST",
+    path: "/api/auth/wallet/challenge",
+    body: WalletChallengeRequestSchema,
+    response: WalletChallengeSchema,
+  },
+  walletVerify: {
+    method: "POST",
+    path: "/api/auth/wallet/verify",
+    body: WalletVerifyRequestSchema,
+    response: WalletSessionSchema,
+  },
+  walletSession: { method: "GET", path: "/api/auth/session", query: EmptyQuerySchema, response: WalletSessionStateSchema },
+  walletSignOut: { method: "POST", path: "/api/auth/signout", body: EmptyQuerySchema, response: WalletSignOutSchema },
   adminLogin: { method: "POST", path: "/api/admin/auth/login", body: AdminLoginRequestSchema, response: AdminMeSchema },
   adminLogout: { method: "POST", path: "/api/admin/auth/logout", body: EmptyQuerySchema, response: AdminOkSchema },
   adminMe: { method: "GET", path: "/api/admin/me", query: EmptyQuerySchema, response: AdminMeSchema },
@@ -158,6 +180,27 @@ export const endpoints = {
 
 export type Endpoints = typeof endpoints;
 export type EndpointName = keyof Endpoints;
+
+/**
+ * Who may call an endpoint. Health, network info and the wallet sign-in flow
+ * are public; admin endpoints check the admin session; everything else needs
+ * a signed-in wallet. New endpoints are wallet-only unless listed here.
+ */
+export type EndpointAccess = "public" | "wallet" | "admin";
+
+const PUBLIC_ENDPOINTS: ReadonlySet<EndpointName> = new Set<EndpointName>([
+  "health",
+  "network",
+  "walletChallenge",
+  "walletVerify",
+  "walletSession",
+  "walletSignOut",
+]);
+
+export function endpointAccess(name: EndpointName): EndpointAccess {
+  if (name.startsWith("admin")) return "admin";
+  return PUBLIC_ENDPOINTS.has(name) ? "public" : "wallet";
+}
 export type EndpointResponse<N extends EndpointName> = z.infer<Endpoints[N]["response"]>;
 export type EndpointQuery<N extends EndpointName> = Endpoints[N] extends { query: z.ZodType }
   ? z.input<Endpoints[N]["query"]>

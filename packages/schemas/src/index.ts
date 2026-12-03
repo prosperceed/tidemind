@@ -10,4 +10,5 @@ export * from "./simulator";
 export * from "./quoting";
 export * from "./system";
 export * from "./admin";
+export * from "./wallet-auth";
 export * from "./endpoints";
