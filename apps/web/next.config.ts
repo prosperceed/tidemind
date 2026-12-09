@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -8,6 +9,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // API routes import workspace packages from the monorepo root. Include them
+  // in Vercel's server bundle when the project root is apps/web.
+  outputFileTracingRoot: path.join(__dirname, "../../"),
   experimental: {
     agentFeedback: true,
     useOffline: true,
