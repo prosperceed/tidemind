@@ -88,6 +88,7 @@ Good places to start: a live Soroban AMM adapter for Aquarius, Soroswap, Phoenix
 - [AI layer](docs/ai.md): providers, fallbacks, caching, evals and honesty rules
 - [Extending](docs/extending.md): venue adapters, price sources, strategies, LLM providers
 - [Database](docs/database.md): tables and migrations
+- [Deploying](docs/deploy.md): Vercel settings and the env needed for live data and swaps
 - [Admin console](docs/admin.md): roles, tools and security model
 - [Threat model](docs/threat-model.md)
 - [Roadmap](docs/roadmap.md)

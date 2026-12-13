@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { GET as health } from "@/app/api/health/route";
 import { getMarketContext } from "@/server/data/registry";
 import { getServerEnv, resetServerEnvForTests } from "@/server/env";
 
@@ -48,6 +49,20 @@ describe("server env", () => {
     vi.stubEnv("AI_RATE_LIMIT_PER_MINUTE", "0");
     resetServerEnvForTests();
     expect(() => getServerEnv()).toThrow(/GROQ_MODEL_FAST[\s\S]*AI_RATE_LIMIT_PER_MINUTE|AI_RATE_LIMIT_PER_MINUTE[\s\S]*GROQ_MODEL_FAST/);
+  });
+
+  it("answers NOT_CONFIGURED naming the settings, never their values, instead of crashing", async () => {
+    vi.stubEnv("SWAP_FEE_BPS", "10");
+    vi.stubEnv("SWAP_FEE_TREASURY", "");
+    vi.stubEnv("GROQ_BASE_URL", "not a url with a secret-ish value");
+    resetServerEnvForTests();
+    const response = await health(new Request("http://localhost:3000/api/health"));
+    expect(response.status).toBe(503);
+    const body = (await response.json()) as { ok: boolean; error: { code: string; message: string } };
+    expect(body.error.code).toBe("NOT_CONFIGURED");
+    expect(body.error.message).toContain("SWAP_FEE_TREASURY");
+    expect(body.error.message).toContain("GROQ_BASE_URL");
+    expect(body.error.message).not.toContain("secret-ish");
   });
 
   it("picks up an edited .env without a restart", () => {

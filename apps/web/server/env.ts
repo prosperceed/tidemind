@@ -46,6 +46,21 @@ const ServerEnvSchema = BaseEnvSchema.and(AiConfigSchema)
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
 
+/**
+ * Thrown when the server environment is invalid. `keys` names the settings at
+ * fault (never their values), so the API can say what to fix without leaking
+ * configuration.
+ */
+export class ServerEnvError extends Error {
+  readonly keys: string[];
+
+  constructor(message: string, keys: string[]) {
+    super(message);
+    this.name = "ServerEnvError";
+    this.keys = keys;
+  }
+}
+
 const ENV_KEYS = [...Object.keys(BaseEnvSchema.shape), ...Object.keys(AiConfigSchema.shape)];
 
 let cached: { fingerprint: string; env: ServerEnv } | null = null;
@@ -65,7 +80,8 @@ export function getServerEnv(): ServerEnv {
   if (cached?.fingerprint === current) return cached.env;
   const result = ServerEnvSchema.safeParse(process.env);
   if (!result.success) {
-    throw new Error(`Invalid server environment:\n${z.prettifyError(result.error)}`);
+    const keys = [...new Set(result.error.issues.map((issue) => String(issue.path[0] ?? "env")))];
+    throw new ServerEnvError(`Invalid server environment:\n${z.prettifyError(result.error)}`, keys);
   }
   cached = { fingerprint: current, env: result.data };
   return cached.env;

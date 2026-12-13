@@ -15,6 +15,7 @@ import type { z } from "zod";
 import { ApiFailure, zodDetails } from "./errors";
 import type { RateLimitDecision } from "./rate-limit";
 import { requireWallet, type WalletContext } from "../wallet/session";
+import { ServerEnvError } from "../env";
 
 type Endpoint<N extends EndpointName> = (typeof endpoints)[N];
 type ParsedQuery<N extends EndpointName> = Endpoint<N> extends { query: z.ZodType } ? z.output<Endpoint<N>["query"]> : undefined;
@@ -135,6 +136,13 @@ export function defineHandler<N extends EndpointName>(
     } catch (error) {
       unstable_rethrow(error);
       if (error instanceof ApiFailure) return errorResponse(error, requestId);
+      if (error instanceof ServerEnvError) {
+        console.error(`[api] ${name} cannot run: ${error.message}`);
+        return errorResponse(
+          new ApiFailure("NOT_CONFIGURED", `The server is misconfigured. Check these environment settings: ${error.keys.join(", ")}`),
+          requestId,
+        );
+      }
       console.error(`[api] ${name} failed`, error instanceof Error ? error.message : "unknown error");
       return errorResponse(new ApiFailure("INTERNAL_ERROR", "Something went wrong on our side"), requestId);
     }

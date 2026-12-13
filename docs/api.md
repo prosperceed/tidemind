@@ -41,7 +41,7 @@ Codes are stable. Clients branch on them, so they are never renamed; new codes a
 | `UNAUTHORIZED` | 401 | No valid wallet session (app endpoints) or admin session (admin endpoints), or a sign-in signature that does not verify |
 | `FORBIDDEN` | 403 | Signed in, but the role is too low, the request is cross-site, or a temporary password must be changed first |
 | `CONFLICT` | 409 | The change clashes with existing state, for example a duplicate admin email |
-| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console, or wallet sign-in in production, without a database, or swaps while `SWAPS_ENABLED` is off |
+| `NOT_CONFIGURED` | 503 | The feature needs configuration that is missing, for example the admin console, or wallet sign-in in production, without a database, or swaps while `SWAPS_ENABLED` is off. Also returned by every endpoint when the server environment is invalid; the message names the settings to fix, never their values |
 | `TRANSACTION_FAILED` | 422 | Stellar rejected a submitted swap. `message` says why in plain words; `details` carries Horizon's result codes. Nothing was swapped |
 
 The SDK adds client-only codes: `NETWORK_ERROR`, `INVALID_RESPONSE`, `ABORTED`.
