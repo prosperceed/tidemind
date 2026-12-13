@@ -238,7 +238,7 @@ export async function prepareSwap(input: { address: string; network: Network; bo
     const transaction = builder.build();
     xdr = transaction.toXDR();
     preparationId = transaction.hash().toString("hex");
-    rememberPreparation(preparationId, address, expiresAt.getTime(), now.getTime());
+    await rememberPreparation(preparationId, address, expiresAt.getTime(), now.getTime());
   }
 
   return {
@@ -304,7 +304,7 @@ export async function submitSwap(input: { address: string; network: Network; bod
   if (!transaction.signatures.some((signature) => signer.verify(hash, signature.signature()))) {
     throw new ApiFailure("VALIDATION_FAILED", "The transaction is not signed by your wallet");
   }
-  if (!takePreparation(body.preparationId, address, (input.now ?? new Date()).getTime())) {
+  if (!(await takePreparation(body.preparationId, address, (input.now ?? new Date()).getTime()))) {
     throw new ApiFailure("CONFLICT", "This swap expired or was already submitted. Prepare it again.");
   }
 

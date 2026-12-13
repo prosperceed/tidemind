@@ -192,6 +192,25 @@ export const walletSessions = pgTable(
   ],
 );
 
+/**
+ * Unsigned swap transactions the server prepared, by transaction hash, until
+ * they expire. Submit relays only a transaction found here for the same
+ * wallet, and removes it, so each preparation is relayed at most once.
+ */
+export const swapPreparations = pgTable(
+  "swap_preparations",
+  {
+    hash: varchar("hash", { length: 64 }).primaryKey(),
+    publicKey: varchar("public_key", { length: 56 }).notNull(),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index("swap_preparations_expires_idx").on(table.expiresAt),
+    check("swap_preparations_hash_format", sql`${table.hash} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
 export const savedRoutes = pgTable("saved_routes", {
   id: uuid("id").primaryKey().defaultRandom(),
   walletProfileId: uuid("wallet_profile_id").references(() => walletProfiles.id, { onDelete: "cascade" }),

@@ -39,6 +39,7 @@ describe("database schema", () => {
         "saved_routes",
         "simulation_results",
         "simulations",
+        "swap_preparations",
         "venue_overrides",
         "venues",
         "wallet_challenges",

@@ -8,8 +8,8 @@ import { invalidateRuntimeCaches } from "@/server/admin/runtime";
 import { setAdminStoreForTests } from "@/server/admin/registry";
 import { resetMarketContextsForTests } from "@/server/data/registry";
 import { resetServerEnvForTests } from "@/server/env";
-import { clearPreparationsForTests } from "@/server/swaps/preparations";
-import { TEST_WALLET_ADDRESS, anonymousRequest, expectOk, getRequest, postRequest, readEnvelope } from "../helpers";
+import { resetSwapRateLimitForTests } from "@/server/swaps/limits";
+import { TEST_WALLET_ADDRESS, anonymousRequest, expectOk, getRequest, postRequest, readEnvelope, signInTestWallet } from "../helpers";
 import { horizonFetch } from "../live-helpers";
 import { testWallet } from "../wallet-helpers";
 
@@ -47,7 +47,7 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.stubEnv("TIDEMIND_DATA_SOURCE", "live");
   vi.stubEnv("STELLAR_MAINNET_HORIZON_URL", "https://horizon.example");
   vi.stubEnv("SWAPS_ENABLED", "true");
@@ -77,7 +77,9 @@ beforeEach(() => {
   resetMarketContextsForTests();
   setAdminStoreForTests(null);
   invalidateRuntimeCaches();
-  clearPreparationsForTests();
+  resetSwapRateLimitForTests();
+  // A fresh wallet store per test also clears swap preparations.
+  await signInTestWallet();
 });
 
 afterEach(() => {
@@ -215,6 +217,16 @@ describe("submit a swap", () => {
 
     const again = await submit(postRequest("/api/swaps/submit?network=mainnet", { preparationId: data.preparationId, signedXdr }, SAME_ORIGIN));
     expect(again.status).toBe(409);
+    expect(submitted).toHaveLength(1);
+  });
+
+  it("submits through a fresh server instance, because preparations live in the wallet store", async () => {
+    const data = await expectOk("swapPrepare", await prepared());
+    // A serverless deploy may run submit on another instance: drop this one's in-process state.
+    resetServerEnvForTests();
+    resetMarketContextsForTests();
+    const result = await submit(postRequest("/api/swaps/submit?network=mainnet", { preparationId: data.preparationId, signedXdr: sign(data.xdr ?? "") }, SAME_ORIGIN));
+    expect(result.status).toBe(200);
     expect(submitted).toHaveLength(1);
   });
 

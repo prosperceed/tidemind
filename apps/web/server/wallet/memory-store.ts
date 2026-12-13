@@ -9,6 +9,7 @@ export class MemoryWalletAuthStore implements WalletAuthStore {
   private readonly challenges = new Map<string, ChallengeRecord & { usedAt: Date | null }>();
   private readonly profiles = new Map<string, Profile>();
   private readonly sessions = new Map<string, WalletSessionRecord>();
+  private readonly swapPreparations = new Map<string, { publicKey: string; expiresAt: Date }>();
 
   async createChallenge(input: Omit<ChallengeRecord, "id">, now: Date) {
     for (const [id, challenge] of this.challenges) {
@@ -73,5 +74,24 @@ export class MemoryWalletAuthStore implements WalletAuthStore {
 
   async countProfiles() {
     return new Set([...this.profiles.values()].map((profile) => profile.publicKey)).size;
+  }
+
+  async rememberSwapPreparation(input: { hash: string; publicKey: string; expiresAt: Date }, now: Date) {
+    this.pruneSwapPreparations(now);
+    this.swapPreparations.set(input.hash, { publicKey: input.publicKey, expiresAt: input.expiresAt });
+  }
+
+  async takeSwapPreparation(hash: string, publicKey: string, now: Date) {
+    this.pruneSwapPreparations(now);
+    const entry = this.swapPreparations.get(hash);
+    if (!entry || entry.publicKey !== publicKey) return false;
+    this.swapPreparations.delete(hash);
+    return true;
+  }
+
+  private pruneSwapPreparations(now: Date) {
+    for (const [hash, entry] of this.swapPreparations) {
+      if (entry.expiresAt <= now) this.swapPreparations.delete(hash);
+    }
   }
 }

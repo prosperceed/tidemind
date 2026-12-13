@@ -32,4 +32,8 @@ export interface WalletAuthStore {
   touchSession(id: string, now: Date): Promise<void>;
   deleteSession(tokenHash: string): Promise<void>;
   countProfiles(): Promise<number>;
+  /** Records an unsigned swap transaction prepared for `publicKey`, by hash, until `expiresAt`. */
+  rememberSwapPreparation(input: { hash: string; publicKey: string; expiresAt: Date }, now: Date): Promise<void>;
+  /** Removes the preparation and returns true when it belongs to `publicKey` and has not expired. Atomic. */
+  takeSwapPreparation(hash: string, publicKey: string, now: Date): Promise<boolean>;
 }

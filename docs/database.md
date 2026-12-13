@@ -44,7 +44,7 @@ Every migration has a reverse script in `db/migrations/down/`. They are destruct
 psql "$DATABASE_URL" -f db/migrations/down/0002_wallet_auth.down.sql
 ```
 
-Roll back newest first: `0002_wallet_auth`, then `0001_admin`, then `0000_initial`.
+Roll back newest first: `0003_swap_preparations`, then `0002_wallet_auth`, then `0001_admin`, then `0000_initial`.
 
 ## Tables
 
@@ -62,6 +62,7 @@ Roll back newest first: `0002_wallet_auth`, then `0001_admin`, then `0000_initia
 | `wallet_profiles` | One row per wallet and network that has signed in: public key (format-checked), first seen, last seen. No secrets anywhere |
 | `wallet_challenges` | One-time sign-in messages: address, message, expiry, when used. Expired rows are pruned on each new challenge |
 | `wallet_sessions` | Wallet sessions, stored as SHA-256 of the cookie token, with expiry and last use |
+| `swap_preparations` | Hashes of unsigned swap transactions the server built, per wallet, until they expire or are submitted |
 | `ai_cache` | Agent output cache with TTL |
 | `ai_requests` | One row per agent call (route-explainer and insight-writer; provider calls and fallbacks, not cache hits): provider, model, latency, input hash. Never raw inputs |
 | `admin_users` | Admin accounts: role, status, scrypt password hash, lockout state |

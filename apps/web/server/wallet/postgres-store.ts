@@ -1,9 +1,12 @@
 import { and, countDistinct, eq, gt, isNull, lt, sql } from "drizzle-orm";
-import { createDb, walletChallenges, walletProfiles, walletSessions, type Database } from "@tidemind/db";
+import { createDb, swapPreparations, walletChallenges, walletProfiles, walletSessions, type Database } from "@tidemind/db";
 import type { Network } from "@tidemind/schemas";
 import type { ChallengeRecord, WalletAuthStore, WalletSessionRecord } from "./store";
 
-/** Wallet auth on Neon Postgres. Tables come from db/migrations/0002_wallet_auth.sql. */
+/**
+ * Wallet auth on Neon Postgres. Tables come from db/migrations/0002_wallet_auth.sql
+ * and 0003_swap_preparations.sql.
+ */
 export class PostgresWalletAuthStore implements WalletAuthStore {
   readonly kind = "postgres" as const;
   private readonly db: Database;
@@ -86,5 +89,21 @@ export class PostgresWalletAuthStore implements WalletAuthStore {
   async countProfiles() {
     const [row] = await this.db.select({ value: countDistinct(walletProfiles.publicKey) }).from(walletProfiles);
     return Number(row?.value ?? 0);
+  }
+
+  async rememberSwapPreparation(input: { hash: string; publicKey: string; expiresAt: Date }, now: Date) {
+    await this.db.delete(swapPreparations).where(lt(swapPreparations.expiresAt, now));
+    await this.db
+      .insert(swapPreparations)
+      .values({ hash: input.hash, publicKey: input.publicKey, expiresAt: input.expiresAt, createdAt: now })
+      .onConflictDoNothing();
+  }
+
+  async takeSwapPreparation(hash: string, publicKey: string, now: Date) {
+    const rows = await this.db
+      .delete(swapPreparations)
+      .where(and(eq(swapPreparations.hash, hash), eq(swapPreparations.publicKey, publicKey), gt(swapPreparations.expiresAt, now)))
+      .returning({ hash: swapPreparations.hash });
+    return rows.length > 0;
   }
 }

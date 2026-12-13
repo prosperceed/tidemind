@@ -1,35 +1,28 @@
 import "server-only";
-
-type Preparation = { address: string; expiresAt: number };
+import { ApiFailure } from "../http/errors";
+import { getWalletAuthStore } from "../wallet/registry";
+import type { WalletAuthStore } from "../wallet/store";
 
 /**
  * Unsigned transactions this server prepared, by hash, until they expire.
  * Submit only relays a transaction found here for the same wallet, so the
  * endpoint cannot be used to push arbitrary transactions to Horizon.
- * In memory: one server instance only (a shared store is an open issue).
+ *
+ * They live in the wallet store: Postgres when DATABASE_URL is set, so a swap
+ * prepared on one server instance can be submitted through another (as on
+ * serverless hosting), and memory in local development without a database.
  */
-const prepared = new Map<string, Preparation>();
-
-function prune(now: number) {
-  for (const [hash, entry] of prepared) {
-    if (entry.expiresAt <= now) prepared.delete(hash);
-  }
+function store(): WalletAuthStore {
+  const current = getWalletAuthStore();
+  if (!current) throw new ApiFailure("NOT_CONFIGURED", "Swaps need a database on this server");
+  return current;
 }
 
-export function rememberPreparation(hash: string, address: string, expiresAt: number, now = Date.now()): void {
-  prune(now);
-  prepared.set(hash, { address, expiresAt });
+export async function rememberPreparation(hash: string, address: string, expiresAt: number, now = Date.now()): Promise<void> {
+  await store().rememberSwapPreparation({ hash, publicKey: address, expiresAt: new Date(expiresAt) }, new Date(now));
 }
 
-/** Removes and returns the preparation when it belongs to `address` and has not expired. */
-export function takePreparation(hash: string, address: string, now = Date.now()): boolean {
-  prune(now);
-  const entry = prepared.get(hash);
-  if (!entry || entry.address !== address) return false;
-  prepared.delete(hash);
-  return true;
-}
-
-export function clearPreparationsForTests(): void {
-  prepared.clear();
+/** Removes the preparation and returns true when it belongs to `address` and has not expired. */
+export async function takePreparation(hash: string, address: string, now = Date.now()): Promise<boolean> {
+  return store().takeSwapPreparation(hash, address, new Date(now));
 }

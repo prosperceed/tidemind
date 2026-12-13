@@ -21,7 +21,7 @@ SWAP_FEE_BPS=10
 SWAP_FEE_TREASURY=G...
 ```
 
-`SWAPS_ENABLED=true` needs `TIDEMIND_DATA_SOURCE=live`. `SWAP_FEE_BPS` is 0 to 50 (0 to 0.5%); above 0 it needs `SWAP_FEE_TREASURY`. Restart `pnpm dev` after editing `.env`.
+`SWAPS_ENABLED=true` needs `TIDEMIND_DATA_SOURCE=live`. `SWAP_FEE_BPS` is 0 to 50 (0 to 0.5%); above 0 it needs `SWAP_FEE_TREASURY`. Restart `pnpm dev` after editing `.env`. In production, swaps also need `DATABASE_URL` with migrations applied (`pnpm db:migrate`): sign-in and prepared swaps live there.
 
 ## Flow
 
@@ -91,7 +91,7 @@ Classic transactions cannot be simulated the way Soroban transactions can; these
 
 - The server never signs and never sees a secret key.
 - The source account is the signed-in wallet from the session, never a value from the request.
-- Submit relays only a transaction this server prepared for this wallet, with an unchanged hash, a valid signature from the wallet, before it expires, and only once. Prepared hashes live in memory (one instance; a shared store is an open issue).
+- Submit relays only a transaction this server prepared for this wallet, with an unchanged hash, a valid signature from the wallet, before it expires, and only once. Prepared hashes live in the `swap_preparations` table when `DATABASE_URL` is set, so prepare and submit can land on different server instances (as on Vercel). Without a database, local development keeps them in memory.
 - Prepare and submit are same-origin only and rate limited to 20 per minute per client.
 - Network failures come back as plain messages (`op_under_dest_min` becomes "The price moved past your slippage limit, so nothing was swapped") under the error code `TRANSACTION_FAILED`.
 
