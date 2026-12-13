@@ -20,6 +20,8 @@ import { Logo } from "@/components/layout/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { DepthContrast, ExplainVsDecide, ScatteredLiquidity, SwapPictogram, SystemMap, TideMark, TideTimeline } from "@/features/landing/illustrations";
 import { OrderFlow, type FlowBin } from "@/features/landing/order-flow";
+import { revealDelay } from "@/features/landing/reveal";
+import { ScrollMotion } from "@/features/landing/scroll-motion";
 import { cn } from "@/lib/cn";
 import { t, type MessageKey } from "@/lib/i18n";
 
@@ -105,15 +107,17 @@ function Feature({
   children?: ReactNode;
 }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
+    <section id={id} className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 lg:py-24">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={cn(flip && "lg:order-2")}>
+        <div data-reveal={flip ? "right" : "left"} className={cn(flip && "lg:order-2")}>
           <TideMark>{t(mark)}</TideMark>
           <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t(title)}</h2>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-pretty text-fg-muted">{t(body)}</p>
           {children}
         </div>
-        <div className={cn("rounded-md border border-line bg-ink-950/60 p-5 sm:p-8", flip && "lg:order-1")}>{visual}</div>
+        <div data-reveal="zoom" style={revealDelay(1, 120)} className={cn("rounded-md border border-line bg-ink-950/60 p-5 sm:p-8", flip && "lg:order-1")}>
+          {visual}
+        </div>
       </div>
     </section>
   );
@@ -121,8 +125,9 @@ function Feature({
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-dvh overflow-hidden">
-      <header className="border-b border-line">
+    <div className="relative min-h-dvh overflow-x-clip">
+      <ScrollMotion />
+      <header className="sticky top-0 z-40 border-b border-line transition-[background-color,backdrop-filter] duration-300 [html[data-scrolled]_&]:bg-ink-950/80 [html[data-scrolled]_&]:backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4 sm:px-6">
           <Link href="/" aria-label="Tidemind home" className="rounded-md">
             <Logo />
@@ -138,18 +143,23 @@ export default function LandingPage() {
             {t("common.openApp")}
           </Link>
         </div>
+        <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-accent via-accent-strong to-positive" />
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        <section className="relative border-b border-line">
-          <GradientMesh variant="soft" className="opacity-70" />
+        <section className="relative overflow-hidden border-b border-line">
+          <div aria-hidden className="absolute inset-0 parallax-30">
+            <GradientMesh variant="soft" className="opacity-70" />
+          </div>
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:py-24">
-            <div>
-              <h1 className="font-display text-4xl leading-[1.05] font-medium tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
+            <div className="parallax-up-6">
+              <h1 data-reveal className="font-display text-4xl leading-[1.05] font-medium tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
                 {t("landing.heroTitle")}
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-fg-muted sm:text-lg">{t("landing.heroBody")}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <p data-reveal style={revealDelay(1, 110)} className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-fg-muted sm:text-lg">
+                {t("landing.heroBody")}
+              </p>
+              <div data-reveal style={revealDelay(2, 110)} className="mt-8 flex flex-wrap items-center gap-3">
                 <Link href="/routes" className={buttonClasses("primary", "md", "h-10 px-5")}>
                   {t("landing.heroPrimary")}
                   <ArrowRight aria-hidden className="size-4" />
@@ -159,7 +169,7 @@ export default function LandingPage() {
                   {t("landing.heroSecondary")}
                 </a>
               </div>
-              <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6 text-xs text-fg-muted">
+              <ul data-reveal style={revealDelay(3, 110)} className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6 text-xs text-fg-muted">
                 {HERO_FACTS.map(({ icon: Icon, label }) => (
                   <li key={label} className="flex items-center gap-2">
                     <Icon aria-hidden className="size-3.5 text-accent-strong" strokeWidth={1.75} />
@@ -168,7 +178,7 @@ export default function LandingPage() {
                 ))}
               </ul>
             </div>
-            <figure className="rounded-md border border-line-strong bg-ink-950/70 p-5 backdrop-blur sm:p-6">
+            <figure data-reveal="zoom" style={revealDelay(2, 140)} className="rounded-md border border-line-strong bg-ink-950/70 p-5 backdrop-blur sm:p-6">
               <p className="mb-4 border-b border-line pb-3 text-xs font-medium text-fg">{t("landing.flowTitle")}</p>
               <OrderFlow bins={FLOW_BINS} />
               <figcaption className="mt-3 border-t border-line pt-3 text-2xs text-fg-faint">{t("landing.flowCaption")}</figcaption>
@@ -179,6 +189,8 @@ export default function LandingPage() {
             {STATS.map(({ value, label }, index) => (
               <div
                 key={value}
+                data-reveal
+                style={revealDelay(index)}
                 className={cn(
                   "px-4 py-6 sm:px-6",
                   index % 2 === 1 && "border-l border-line",
@@ -205,7 +217,12 @@ export default function LandingPage() {
         <section aria-label={t("landing.forMark")} className="border-y border-line bg-ink-950/40">
           <ul className="mx-auto grid max-w-6xl grid-cols-1 md:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, body }, index) => (
-              <li key={title} className={cn("flex gap-4 px-4 py-8 sm:px-6", index > 0 && "border-t border-line md:border-t-0 md:border-l")}>
+              <li
+                key={title}
+                data-reveal
+                style={revealDelay(index, 120)}
+                className={cn("flex gap-4 px-4 py-8 sm:px-6", index > 0 && "border-t border-line md:border-t-0 md:border-l")}
+              >
                 <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-strong" strokeWidth={1.75} />
                 <div>
                   <h3 className="text-sm font-medium text-fg">{t(title)}</h3>
@@ -233,16 +250,20 @@ export default function LandingPage() {
           </ul>
         </Feature>
 
-        <section id="swaps" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
-          <div className="max-w-2xl">
+        <section id="swaps" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 lg:py-24">
+          <div data-reveal className="max-w-2xl">
             <TideMark>{t("landing.swapMark")}</TideMark>
             <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t("landing.swapTitle")}</h2>
             <p className="mt-4 text-base leading-relaxed text-pretty text-fg-muted">{t("landing.swapBody")}</p>
           </div>
           <ol className="relative mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
-            <span aria-hidden className="absolute top-14 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-accent/0 via-accent/60 to-positive/60 lg:block" />
-            {SWAP_STEPS.map(({ step, title, body }) => (
-              <li key={step} className="relative">
+            <span
+              aria-hidden
+              data-reveal="line"
+              className="absolute top-14 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-accent/0 via-accent/60 to-positive/60 lg:block"
+            />
+            {SWAP_STEPS.map(({ step, title, body }, index) => (
+              <li key={step} data-reveal style={revealDelay(index, 140)} className="relative">
                 <SwapPictogram step={step} />
                 <h3 className="mt-4 text-sm font-medium text-fg">{t(title)}</h3>
                 <p className="mt-1 text-sm text-fg-muted">{t(body)}</p>
@@ -250,8 +271,8 @@ export default function LandingPage() {
             ))}
           </ol>
           <ul className="mt-12 flex flex-wrap gap-2">
-            {PRINCIPLES.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 rounded-full border border-line-strong bg-ink-900 px-3.5 py-1.5 text-xs text-fg-muted">
+            {PRINCIPLES.map(({ icon: Icon, label }, index) => (
+              <li key={label} data-reveal style={revealDelay(index, 70)} className="flex items-center gap-2 rounded-full border border-line-strong bg-ink-900 px-3.5 py-1.5 text-xs text-fg-muted">
                 <Icon aria-hidden className="size-3.5 text-accent-strong" strokeWidth={1.75} />
                 {t(label)}
               </li>
@@ -261,15 +282,17 @@ export default function LandingPage() {
 
         <Feature id="ai" mark="landing.aiMark" title="landing.aiTitle" body="landing.aiBody" visual={<ExplainVsDecide />} flip />
 
-        <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-16 sm:px-6 lg:py-24">
-          <TideMark>{t("landing.roadmapMark")}</TideMark>
-          <h2 className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t("landing.roadmapTitle")}</h2>
-          <div className="mt-12 hidden lg:block">
+        <section id="roadmap" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 lg:py-24">
+          <div data-reveal>
+            <TideMark>{t("landing.roadmapMark")}</TideMark>
+          </div>
+          <h2 data-reveal style={revealDelay(1)} className="mt-5 font-display text-3xl font-medium tracking-tight text-balance text-fg sm:text-4xl">{t("landing.roadmapTitle")}</h2>
+          <div data-reveal="zoom" className="mt-12 hidden lg:block">
             <TideTimeline />
           </div>
           <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {ROADMAP.map(({ title, items }) => (
-              <div key={title} className="sm:text-center">
+            {ROADMAP.map(({ title, items }, index) => (
+              <div key={title} data-reveal style={revealDelay(index, 140)} className="sm:text-center">
                 <h3 className="text-sm font-medium text-fg">{t(title)}</h3>
                 <ul className="mt-3 space-y-1.5 text-sm text-fg-muted">
                   {items.map((key) => (
@@ -282,7 +305,7 @@ export default function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6">
-          <div className="relative overflow-hidden rounded-md border border-line-strong bg-ink-900">
+          <div data-reveal="zoom" className="relative overflow-hidden rounded-md border border-line-strong bg-ink-900">
             <GradientMesh variant="soft" className="opacity-60" />
             <div className="relative grid items-center gap-8 px-6 py-12 sm:px-12 lg:grid-cols-[minmax(0,1fr)_auto]">
               <div>

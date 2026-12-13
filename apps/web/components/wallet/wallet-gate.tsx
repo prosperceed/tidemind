@@ -107,7 +107,7 @@ function SignInScreen() {
 
               <Button
                 variant="primary"
-                className="w-full cursor-pointer"
+                className="w-full"
                 loading={busy}
                 disabled={busy}
                 onClick={() => void signInWithWallet(network)}

@@ -92,6 +92,14 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Tailwind 4 leaves buttons with the default arrow; clickable things should say so. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
   ::selection {
     background: rgb(47 111 228 / 0.35);
     color: #fff;
@@ -123,6 +131,68 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Landing page scroll motion (features/landing/scroll-motion.tsx). Nothing is
+ * hidden until that script marks <html data-motion>, so the page reads fine
+ * without JavaScript and with reduced motion.
+ */
+@layer components {
+  html[data-motion] [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-motion] [data-reveal="left"] {
+    transform: translate3d(-40px, 0, 0);
+  }
+
+  html[data-motion] [data-reveal="right"] {
+    transform: translate3d(40px, 0, 0);
+  }
+
+  html[data-motion] [data-reveal="zoom"] {
+    transform: translate3d(0, 24px, 0) scale(0.95);
+    filter: blur(8px);
+  }
+
+  html[data-motion] [data-reveal="line"] {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+  }
+
+  html[data-motion] [data-reveal][data-revealed] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@utility scroll-progress {
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+}
+
+/* Moves at a percentage of the scroll speed: parallax-25 drifts down, parallax-up-10 drifts up. */
+@utility parallax-* {
+  transform: translate3d(0, calc(var(--scroll-y, 0px) * --value(integer) / 100), 0);
+}
+
+@utility parallax-up-* {
+  transform: translate3d(0, calc(var(--scroll-y, 0px) * --value(integer) / -100), 0);
 }
 
 @utility num {
