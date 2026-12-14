@@ -14,7 +14,7 @@ import {
   type SwapResult,
   type SwapSubmitRequest,
 } from "@tidemind/schemas";
-import { getServerEnv } from "../env";
+import { getServerEnv, swapsMisconfiguration } from "../env";
 import { ApiFailure } from "../http/errors";
 import { currentSnapshot } from "../market";
 import { quoteRoutes } from "../data/router/fixture-router";
@@ -32,10 +32,11 @@ type Balance = AccountDetails["balances"][number];
 
 export function swapConfig(network: Network): SwapConfig {
   const env = getServerEnv();
-  const enabled = env.SWAPS_ENABLED && network === "mainnet";
+  const misconfigured = swapsMisconfiguration(env) !== null;
+  const enabled = env.SWAPS_ENABLED && !misconfigured && network === "mainnet";
   return {
     enabled,
-    reason: !env.SWAPS_ENABLED ? "disabled" : network !== "mainnet" ? "network" : null,
+    reason: !env.SWAPS_ENABLED ? "disabled" : misconfigured ? "misconfigured" : network !== "mainnet" ? "network" : null,
     network,
     feeBps: env.SWAP_FEE_BPS,
     maxFeeBps: MAX_SWAP_FEE_BPS,
@@ -86,6 +87,9 @@ function horizonOf(context: { horizon: HorizonClient | null }): HorizonClient {
 function requireSwaps(network: Network) {
   const config = swapConfig(network);
   if (config.reason === "disabled") throw new ApiFailure("NOT_CONFIGURED", "Swaps are turned off on this server. Set SWAPS_ENABLED=true to allow them.");
+  if (config.reason === "misconfigured") {
+    throw new ApiFailure("NOT_CONFIGURED", `Swaps are not set up correctly on this server: ${swapsMisconfiguration(getServerEnv())}.`);
+  }
   if (config.reason === "network") throw new ApiFailure("BAD_REQUEST", "Swaps run on mainnet only: testnet has no real market to trade against.");
 }
 

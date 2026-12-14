@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as health } from "@/app/api/health/route";
 import { getMarketContext } from "@/server/data/registry";
-import { getServerEnv, resetServerEnvForTests } from "@/server/env";
+import { getServerEnv, resetServerEnvForTests, swapsMisconfiguration } from "@/server/env";
 
 function parseDotenv(text: string): Record<string, string> {
   return Object.fromEntries(
@@ -52,17 +52,29 @@ describe("server env", () => {
   });
 
   it("answers NOT_CONFIGURED naming the settings, never their values, instead of crashing", async () => {
-    vi.stubEnv("SWAP_FEE_BPS", "10");
-    vi.stubEnv("SWAP_FEE_TREASURY", "");
+    vi.stubEnv("AI_RATE_LIMIT_PER_MINUTE", "0");
     vi.stubEnv("GROQ_BASE_URL", "not a url with a secret-ish value");
     resetServerEnvForTests();
     const response = await health(new Request("http://localhost:3000/api/health"));
     expect(response.status).toBe(503);
     const body = (await response.json()) as { ok: boolean; error: { code: string; message: string } };
     expect(body.error.code).toBe("NOT_CONFIGURED");
-    expect(body.error.message).toContain("SWAP_FEE_TREASURY");
+    expect(body.error.message).toContain("AI_RATE_LIMIT_PER_MINUTE");
     expect(body.error.message).toContain("GROQ_BASE_URL");
     expect(body.error.message).not.toContain("secret-ish");
+  });
+
+  it("keeps the app up when only the swap settings do not fit", async () => {
+    vi.stubEnv("TIDEMIND_DATA_SOURCE", "fixture");
+    vi.stubEnv("SWAPS_ENABLED", "true");
+    vi.stubEnv("SWAP_FEE_BPS", "10");
+    vi.stubEnv("SWAP_FEE_TREASURY", "");
+    resetServerEnvForTests();
+    expect((await health(new Request("http://localhost:3000/api/health"))).status).toBe(200);
+    expect(swapsMisconfiguration(getServerEnv())).toMatch(/TIDEMIND_DATA_SOURCE=live/);
+    vi.stubEnv("TIDEMIND_DATA_SOURCE", "live");
+    vi.stubEnv("STELLAR_MAINNET_HORIZON_URL", "https://horizon.example.org");
+    expect(swapsMisconfiguration(getServerEnv())).toMatch(/SWAP_FEE_TREASURY/);
   });
 
   it("picks up an edited .env without a restart", () => {

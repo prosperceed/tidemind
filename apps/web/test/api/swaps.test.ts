@@ -117,6 +117,17 @@ describe("swap config", () => {
     expect((await prepared()).status).toBe(503);
   });
 
+  it("turns off, without failing other routes, when its settings do not fit", async () => {
+    vi.stubEnv("SWAP_FEE_TREASURY", "");
+    resetServerEnvForTests();
+    const data = await expectOk("swapConfig", await config(getRequest("/api/swaps/config?network=mainnet")));
+    expect(data).toMatchObject({ enabled: false, reason: "misconfigured" });
+    const response = await prepare(postRequest("/api/swaps/prepare?network=mainnet", { quote: QUOTE, routeId: "route-x" }, SAME_ORIGIN));
+    expect(response.status).toBe(503);
+    const body = await readEnvelope("swapPrepare", response);
+    expect(body.ok ? null : body.error.message).toContain("SWAP_FEE_TREASURY");
+  });
+
   it("runs on mainnet only", async () => {
     expect((await expectOk("swapConfig", await config(getRequest("/api/swaps/config?network=mainnet")))).enabled).toBe(true);
     const testnet = await expectOk("swapConfig", await config(getRequest("/api/swaps/config?network=testnet")));

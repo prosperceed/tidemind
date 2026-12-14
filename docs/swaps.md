@@ -21,7 +21,7 @@ SWAP_FEE_BPS=10
 SWAP_FEE_TREASURY=G...
 ```
 
-`SWAPS_ENABLED=true` needs `TIDEMIND_DATA_SOURCE=live`. `SWAP_FEE_BPS` is 0 to 50 (0 to 0.5%); above 0 it needs `SWAP_FEE_TREASURY`. Restart `pnpm dev` after editing `.env`. In production, swaps also need `DATABASE_URL` with migrations applied (`pnpm db:migrate`): sign-in and prepared swaps live there.
+`SWAPS_ENABLED=true` needs `TIDEMIND_DATA_SOURCE=live`. `SWAP_FEE_BPS` is 0 to 50 (0 to 0.5%); above 0 it needs `SWAP_FEE_TREASURY`. If those do not fit, swaps stay off (the review panel says so and the server log names the setting); sign-in and market data keep working. Restart `pnpm dev` after editing `.env`. In production, swaps also need `DATABASE_URL` with migrations applied (`pnpm db:migrate`): sign-in and prepared swaps live there.
 
 ## Flow
 

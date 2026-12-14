@@ -33,18 +33,24 @@ const ServerEnvSchema = BaseEnvSchema.and(AiConfigSchema)
     if (env.TIDEMIND_DATA_SOURCE === "live" && !env.STELLAR_MAINNET_HORIZON_URL) {
       ctx.addIssue({ code: "custom", path: ["STELLAR_MAINNET_HORIZON_URL"], message: "TIDEMIND_DATA_SOURCE=live needs a mainnet Horizon URL" });
     }
-    if (env.SWAP_FEE_BPS > 0 && !env.SWAP_FEE_TREASURY) {
-      ctx.addIssue({ code: "custom", path: ["SWAP_FEE_TREASURY"], message: "SWAP_FEE_BPS above 0 needs SWAP_FEE_TREASURY" });
-    }
-    if (env.SWAPS_ENABLED && env.TIDEMIND_DATA_SOURCE !== "live") {
-      ctx.addIssue({ code: "custom", path: ["SWAPS_ENABLED"], message: "SWAPS_ENABLED needs TIDEMIND_DATA_SOURCE=live: fixture routes cannot be executed" });
-    }
     if (env.ADMIN_STORE === "postgres" && !env.DATABASE_URL) {
       ctx.addIssue({ code: "custom", path: ["ADMIN_STORE"], message: "ADMIN_STORE=postgres needs DATABASE_URL" });
     }
   });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
+
+/**
+ * Why swaps cannot run with this env, or null. Kept out of the schema on
+ * purpose: a swap setting that does not fit only turns swaps off, it never
+ * takes sign-in and market data down with it. Names settings, never values.
+ */
+export function swapsMisconfiguration(env: ServerEnv): string | null {
+  if (!env.SWAPS_ENABLED) return null;
+  if (env.TIDEMIND_DATA_SOURCE !== "live") return "SWAPS_ENABLED needs TIDEMIND_DATA_SOURCE=live: fixture routes cannot be executed";
+  if (env.SWAP_FEE_BPS > 0 && !env.SWAP_FEE_TREASURY) return "SWAP_FEE_BPS above 0 needs SWAP_FEE_TREASURY";
+  return null;
+}
 
 /**
  * Thrown when the server environment is invalid. `keys` names the settings at

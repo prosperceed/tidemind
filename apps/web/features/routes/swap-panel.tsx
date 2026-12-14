@@ -51,7 +51,8 @@ export function SwapPanel({ route, request, assets }: { route: RouteCandidate; r
 
   if (!config.data) return null;
   if (!config.data.enabled) {
-    return <Note>{config.data.reason === "network" ? t("swap.network") : t("swap.disabled")}</Note>;
+    const reason = config.data.reason;
+    return <Note>{reason === "network" ? t("swap.network") : reason === "misconfigured" ? t("swap.misconfigured") : t("swap.disabled")}</Note>;
   }
   if (!executable) return <Note>{t("swap.notExecutable")}</Note>;
 

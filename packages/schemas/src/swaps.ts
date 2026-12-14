@@ -13,7 +13,7 @@ export const EXECUTABLE_VENUES = ["sdex", "classic-pools"] as const;
 export const SwapConfigSchema = z.object({
   enabled: z.boolean(),
   /** Why swaps are off, when they are. */
-  reason: z.enum(["disabled", "network"]).nullable(),
+  reason: z.enum(["disabled", "network", "misconfigured"]).nullable(),
   network: NetworkSchema,
   feeBps: z.number().int().min(0).max(MAX_SWAP_FEE_BPS),
   maxFeeBps: z.literal(MAX_SWAP_FEE_BPS),

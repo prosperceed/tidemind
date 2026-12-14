@@ -25,7 +25,7 @@ Run `pnpm db:migrate` against the production database after pulling new migratio
 
 ## Checking a deployment
 
-`GET /api/health` is public. It returns `dataSource: "live"` when live data is on. If a setting is wrong, every API route answers `503 NOT_CONFIGURED` with a message that names the settings to fix (never their values), and the function log has the full reason.
+`GET /api/health` is public. It returns `dataSource: "live"` when live data is on. If a setting is invalid, every API route answers `503 NOT_CONFIGURED` with a message that names the settings to fix (never their values), and the function log has the full reason. Swap settings are the exception: if they do not fit (for example `SWAPS_ENABLED=true` without live data), only swaps turn off, and the log says why.
 
 ```bash
 curl -s https://<your-deployment>/api/health
